@@ -1,0 +1,38 @@
+SOUNDFFZ — como colocar seu app no ar (grátis)
+================================================
+
+O YouTube e o Spotify só tocam quando o Soundffz está num site (https).
+Abrindo o index.html direto do computador, só o Mix e seus arquivos funcionam.
+
+OPÇÃO 1 — Netlify (mais fácil, uns 2 minutos, precisa de um computador)
+1. Descompacte o soundffz.zip. Vai aparecer a pasta "soundffz".
+2. Entre em https://app.netlify.com/drop e crie uma conta grátis.
+3. Arraste a pasta "soundffz" inteira para a página.
+4. Pronto: o Netlify te dá um link tipo https://nome-aleatorio.netlify.app
+   Em "Site configuration" > "Change site name" dá pra trocar para soundffz-seunome.netlify.app
+
+OPÇÃO 2 — GitHub Pages
+1. Crie um repositório no GitHub e envie todos os arquivos da pasta.
+2. Settings > Pages > Branch: main > Save.
+3. O link fica https://seuusuario.github.io/nome-do-repositorio/
+
+INSTALAR NO CELULAR
+- Android (Chrome): abra o link e toque em "Instalar o app" no topo, ou menu ⋮ > Instalar app.
+- iPhone (Safari): botão Compartilhar > "Adicionar à Tela de Início".
+
+COMO USAR
+- Cole um link do YouTube (vídeo ou playlist) ou do Spotify (música, álbum, playlist) na caixa da tela Início.
+- Playlists do YouTube viram uma coleção com todas as músicas.
+- Spotify: entre na sua conta do Spotify no navegador para ouvir as músicas inteiras (sem login são prévias de 30s).
+- "Arquivos" adiciona MP3/M4A do aparelho. Eles ficam salvos no próprio navegador.
+
+LIMITES (regras do YouTube e do Spotify, não do app)
+- Alguns vídeos do YouTube não podem tocar fora do YouTube (o dono bloqueou). O app pula esses.
+- No celular, o YouTube para quando a tela bloqueia.
+- Não dá pra baixar áudio do YouTube nem do Spotify.
+
+ARQUIVOS
+index.html            o app
+manifest.webmanifest  deixa instalar como app
+sw.js                 faz abrir mais rápido e funcionar offline (Mix e arquivos)
+icon-*.png            ícones
