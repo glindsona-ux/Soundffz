@@ -1,38 +1,41 @@
-SOUNDFFZ — como colocar seu app no ar (grátis)
-================================================
+SOUNDFFZ
+========
 
-O YouTube e o Spotify só tocam quando o Soundffz está num site (https).
-Abrindo o index.html direto do computador, só o Mix e seus arquivos funcionam.
+O que o app faz
+- Buscar: procura músicas no YouTube (toca inteira pelo player oficial, precisa de internet)
+  e em "Músicas livres" (Jamendo, Creative Commons): faixas inteiras que você pode baixar
+  com o botão de seta para baixo e ouvir SEM internet.
+- Arquivos: MP3/M4A do aparelho ficam salvos no navegador e tocam offline.
+- Links: cole um link do YouTube (vídeo ou playlist) ou do Spotify na tela Início.
 
-OPÇÃO 1 — Netlify (mais fácil, uns 2 minutos, precisa de um computador)
-1. Descompacte o soundffz.zip. Vai aparecer a pasta "soundffz".
-2. Entre em https://app.netlify.com/drop e crie uma conta grátis.
-3. Arraste a pasta "soundffz" inteira para a página.
-4. Pronto: o Netlify te dá um link tipo https://nome-aleatorio.netlify.app
-   Em "Site configuration" > "Change site name" dá pra trocar para soundffz-seunome.netlify.app
+PRIMEIRO USO: criar as chaves (grátis) e colar em Ajustes
+1) YouTube: https://console.cloud.google.com
+   - Crie um projeto > APIs e serviços > Biblioteca > "YouTube Data API v3" > Ativar
+   - Credenciais > Criar credenciais > Chave de API
+   - Recomendado: em "Restrições de aplicativo" escolha "Sites" e coloque o endereço do seu app.
+   - Cota grátis: 10.000 unidades por dia = cerca de 100 buscas por dia.
+2) Jamendo: https://devportal.jamendo.com
+   - Crie uma conta e um aplicativo, copie o "Client ID".
+   - Atenção: o uso gratuito da API é para apps NÃO comerciais. Se for vender o app, fale
+     com o Jamendo sobre licença comercial.
 
-OPÇÃO 2 — GitHub Pages
-1. Crie um repositório no GitHub e envie todos os arquivos da pasta.
-2. Settings > Pages > Branch: main > Save.
-3. O link fica https://seuusuario.github.io/nome-do-repositorio/
+COLOCAR NO AR (precisa de https para a busca e o YouTube funcionarem)
+- Netlify: arraste a pasta inteira em https://app.netlify.com/drop
+- GitHub Pages: suba os arquivos e ative em Settings > Pages
+- Abrir o index.html direto do aparelho (file:// ou content://) só toca arquivos locais.
 
 INSTALAR NO CELULAR
-- Android (Chrome): abra o link e toque em "Instalar o app" no topo, ou menu ⋮ > Instalar app.
-- iPhone (Safari): botão Compartilhar > "Adicionar à Tela de Início".
+- Android (Chrome/Brave): menu ⋮ > Instalar app.
+- iPhone (Safari): Compartilhar > Adicionar à Tela de Início.
 
-COMO USAR
-- Cole um link do YouTube (vídeo ou playlist) ou do Spotify (música, álbum, playlist) na caixa da tela Início.
-- Playlists do YouTube viram uma coleção com todas as músicas.
-- Spotify: entre na sua conta do Spotify no navegador para ouvir as músicas inteiras (sem login são prévias de 30s).
-- "Arquivos" adiciona MP3/M4A do aparelho. Eles ficam salvos no próprio navegador.
-
-LIMITES (regras do YouTube e do Spotify, não do app)
-- Alguns vídeos do YouTube não podem tocar fora do YouTube (o dono bloqueou). O app pula esses.
-- No celular, o YouTube para quando a tela bloqueia.
-- Não dá pra baixar áudio do YouTube nem do Spotify.
+LIMITES (regras das plataformas)
+- Áudio do YouTube não pode ser baixado: ele toca online e a tela precisa ficar ligada no celular.
+- Alguns vídeos bloqueiam tocar fora do YouTube; o app pula esses.
+- Spotify sem login toca só prévia de 30 segundos.
+- Download offline: só faixas que o artista liberou no Jamendo (aparece o botão de download).
 
 ARQUIVOS
 index.html            o app
 manifest.webmanifest  deixa instalar como app
-sw.js                 faz abrir mais rápido e funcionar offline (Mix e arquivos)
+sw.js                 abre mais rápido e funciona sem internet (biblioteca baixada)
 icon-*.png            ícones

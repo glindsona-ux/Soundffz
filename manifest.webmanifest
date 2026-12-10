@@ -1,7 +1,7 @@
 {
   "name": "Soundffz",
   "short_name": "Soundffz",
-  "description": "Seu app de música: Mix Soundffz, seus arquivos, YouTube e Spotify.",
+  "description": "Seu app de música: busque no YouTube, baixe músicas livres para ouvir offline e toque seus arquivos.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

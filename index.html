@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Soundffz</title>
-<meta name="description" content="Soundffz: seu app de música. Toque o Mix Soundffz, seus arquivos, vídeos e playlists do YouTube e links do Spotify.">
+<meta name="description" content="Soundffz: seu app de música. Busque no YouTube, ouça músicas livres offline e toque seus arquivos.">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -141,7 +141,7 @@ h1.big .dot{color:var(--accent)}
 
 /* ---------- lists ---------- */
 ol.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
-ol.list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;border-radius:12px;padding-right:4px}
+ol.list li{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-flow:column;grid-auto-columns:auto;align-items:center;border-radius:12px;padding-right:4px}
 ol.list li:hover{background:var(--surface)}
 ol.list li.on{background:var(--surface)}
 .rm{display:grid;grid-template-columns:28px 46px minmax(0,1fr);align-items:center;gap:12px;padding:7px 4px 7px 8px;text-align:left;min-width:0}
@@ -189,6 +189,25 @@ li:hover .del,.del:focus-visible,.del.confirm{opacity:1}
 .chead .muted{color:var(--muted);margin:10px 0 16px;font-size:14px}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
 @media (min-width:700px){.chead{grid-template-columns:auto minmax(0,1fr)}}
+
+/* ---------- busca / ajustes / offline ---------- */
+.seg{display:flex;gap:8px;flex-wrap:wrap;padding-block:14px 6px}
+.seg button{height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-weight:600;font-size:13px}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.count .spin{vertical-align:-2px;margin-right:6px}
+.ib.dl.on{color:var(--accent)}
+.src.off{border-color:var(--accent);color:var(--accent)}
+.cfg{display:flex;flex-direction:column;gap:24px;max-width:600px;margin-top:6px}
+.field label{display:block;font-weight:700;margin-bottom:8px}
+.field input{width:100%;height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:15px;outline:none}
+.field input:focus{border-color:var(--accent)}
+.field p{margin:9px 2px 0;font-size:13px;color:var(--muted)}
+.field p a{color:var(--fg)}
+.how{max-width:600px;margin-top:34px;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:var(--surface);font-size:13.5px;color:var(--muted)}
+.how b{color:var(--fg)}
+.how ul{margin:8px 0 0;padding-left:18px}
+.how li{margin:4px 0}
+.empty .btn{margin-top:14px}
 
 /* ---------- now playing ---------- */
 .np{display:flex;flex-direction:column}
@@ -247,7 +266,7 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}
 .mini .ib svg{width:24px;height:24px}
 .mini-bar{position:absolute;left:10px;right:10px;bottom:0;height:2px;background:var(--line);border-radius:2px;overflow:hidden}
 .mini-bar i{display:block;height:100%;width:0;background:var(--accent)}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:19;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-top:1px solid var(--line);
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:19;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);
   padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
 .tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--muted);font-size:11px;font-weight:600;position:relative}
 .tabbar button svg{width:23px;height:23px}
@@ -320,6 +339,8 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}
   <symbol id="i-auto" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2v16a8 8 0 0 0 0-16z"/></symbol>
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 3h7v7h-2V6.4l-8.3 8.3-1.4-1.4L17.6 5H14zM5 5h6v2H5v12h12v-6h2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9.1a3 3 0 0 1 5.8 0H20v2h-1.1a3 3 0 0 1-5.8 0H4zm0 8h1.1a3 3 0 0 1 5.8 0H20v2h-9.1a3 3 0 0 1-5.8 0H4z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M9.5 16.2L5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z"/></symbol>
   <symbol id="i-dl" viewBox="0 0 24 24"><path d="M11 3h2v9.6l3.3-3.3 1.4 1.4L12 16.4 6.3 10.7l1.4-1.4 3.3 3.3zM4 19h16v2H4z"/></symbol>
 </svg>
 
@@ -328,6 +349,7 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}
     <a class="logo" href="#" data-go="home"><span class="mk"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wave"/></svg></span><span>Sound<b>ffz</b></span></a>
     <nav class="snav">
       <button data-go="home" aria-current="true"><svg class="i"><use href="#i-home"/></svg>Início</button>
+      <button data-go="search"><svg class="i"><use href="#i-search"/></svg>Buscar</button>
       <button data-go="lib"><svg class="i"><use href="#i-lib"/></svg>Biblioteca</button>
       <button data-go="add"><svg class="i"><use href="#i-plus"/></svg>Adicionar</button>
     </nav>
@@ -335,6 +357,7 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}
     <div class="scolls" id="sColls"></div>
     <div class="sfoot">
       <button class="pill" id="installBtn" hidden><svg class="i"><use href="#i-dl"/></svg>Instalar o app</button>
+      <button class="pill" data-go="cfg"><svg class="i"><use href="#i-set"/></svg>Ajustes</button>
       <button class="pill themeBtn"><svg class="i"><use href="#i-auto"/></svg><span>Tema: sistema</span></button>
     </div>
   </aside>
@@ -344,6 +367,7 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}
       <a class="logo" href="#" data-go="home"><span class="mk"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wave"/></svg></span><span>Sound<b>ffz</b></span></a>
       <div class="tools">
         <button class="ib" id="installBtnM" hidden aria-label="Instalar o app"><svg class="i"><use href="#i-dl"/></svg></button>
+        <button class="ib" data-go="cfg" aria-label="Ajustes"><svg class="i"><use href="#i-set"/></svg></button>
         <button class="ib themeBtn" aria-label="Mudar tema"><svg class="i"><use href="#i-auto"/></svg></button>
       </div>
     </header>
@@ -364,11 +388,14 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}
         <div class="lb-hint" id="linkHint">Vídeos e playlists do YouTube · músicas, álbuns e playlists do Spotify · MP3 do seu aparelho</div>
       </form>
 
-      <div class="sechead"><h2>Suas coleções</h2></div>
-      <div class="shelf" id="shelf"></div>
+      <div class="empty" id="homeEmpty" hidden style="margin-top:28px"><strong>Sua biblioteca está vazia</strong>Busque uma música no YouTube ou nas músicas livres (que dá pra baixar e ouvir offline).<br><button class="btn pri sm" data-go="search">Buscar músicas</button></div>
+      <div id="homeLib">
+        <div class="sechead"><h2>Suas coleções</h2></div>
+        <div class="shelf" id="shelf"></div>
 
-      <div class="sechead"><h2>Adicionadas</h2><button class="more" data-go="lib">Ver biblioteca</button></div>
-      <ol class="list" id="homeList"></ol>
+        <div class="sechead"><h2>Adicionadas</h2><button class="more" data-go="lib">Ver biblioteca</button></div>
+        <ol class="list" id="homeList"></ol>
+      </div>
     </section>
 
     <!-- Biblioteca -->
@@ -381,11 +408,52 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}
         <button data-f="yt" aria-pressed="false">YouTube</button>
         <button data-f="sp" aria-pressed="false">Spotify</button>
         <button data-f="file" aria-pressed="false">Arquivos</button>
-        <button data-f="demo" aria-pressed="false">Mix Soundffz</button>
+        <button data-f="jm" aria-pressed="false">Músicas livres</button>
+        <button data-f="off" aria-pressed="false">Offline</button>
       </div>
       <div class="count" id="libCount"></div>
       <ol class="list" id="libList"></ol>
       <div class="empty" id="libEmpty" hidden></div>
+    </section>
+
+    <!-- Buscar -->
+    <section id="vSearch" hidden>
+      <div class="phead"><h1 class="big">Buscar<span class="dot">.</span></h1></div>
+      <form class="search" id="sForm" role="search" autocomplete="off"><svg class="i"><use href="#i-search"/></svg><input id="sq" type="search" enterkeyhint="search" placeholder="Música ou artista" autocomplete="off"></form>
+      <div class="seg" id="seg">
+        <button data-s="yt" aria-pressed="true">YouTube</button>
+        <button data-s="jm" aria-pressed="false">Músicas livres · offline</button>
+      </div>
+      <div class="count" id="sCount"></div>
+      <ol class="list" id="sList"></ol>
+      <div class="empty" id="sEmpty" hidden></div>
+    </section>
+
+    <!-- Ajustes -->
+    <section id="vCfg" hidden>
+      <div class="phead"><h1 class="big">Ajustes<span class="dot">.</span></h1></div>
+      <form class="cfg" id="cfgForm" autocomplete="off">
+        <div class="field">
+          <label for="kYt">Chave da API do YouTube</label>
+          <input id="kYt" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…">
+          <p>Grátis. Crie em <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a>: ative a “YouTube Data API v3” e gere uma chave em Credenciais. Dá cerca de 100 buscas por dia. Dica: restrinja a chave ao endereço do seu app.</p>
+        </div>
+        <div class="field">
+          <label for="kJm">Client ID do Jamendo</label>
+          <input id="kJm" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="a1b2c3d4">
+          <p>Grátis. Crie um app em <a href="https://devportal.jamendo.com" target="_blank" rel="noopener">devportal.jamendo.com</a> e copie o Client ID. Dá músicas inteiras e liberadas para baixar.</p>
+        </div>
+        <div><button class="btn pri" type="submit">Salvar</button></div>
+      </form>
+      <div class="how">
+        <b>Como funciona</b>
+        <ul>
+          <li><b>YouTube:</b> busca e toca a música inteira pelo player oficial. Precisa de internet. O YouTube não permite baixar o áudio.</li>
+          <li><b>Músicas livres:</b> faixas inteiras de artistas independentes (Creative Commons). Toque em ⬇ para salvar no aparelho e ouvir sem internet.</li>
+          <li><b>Seus arquivos:</b> MP3 do aparelho também ficam salvos e tocam offline.</li>
+          <li>As chaves ficam só neste navegador.</li>
+        </ul>
+      </div>
     </section>
 
     <!-- Coleção -->
@@ -412,7 +480,7 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}
   <aside class="np" id="np" aria-label="Tocando agora">
     <div class="np-in">
       <div class="np-top">
-        <div class="np-from"><span>Tocando de</span><b id="npFrom">Mix Soundffz</b></div>
+        <div class="np-from"><span>Tocando de</span><b id="npFrom">Soundffz</b></div>
         <button class="ib np-close" id="npClose" aria-label="Fechar player"><svg class="i"><use href="#i-down"/></svg></button>
       </div>
       <div class="stage" id="stage" data-mode="art">
@@ -421,7 +489,7 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}
         <div class="sp-st" id="spSt" data-kind="tall"><div id="spHost"></div></div>
       </div>
       <div class="titlerow">
-        <div style="min-width:0"><h3 id="npTitle">Mix Soundffz</h3><p id="npArtist">Escolha uma música</p></div>
+        <div style="min-width:0"><h3 id="npTitle">Soundffz</h3><p id="npArtist">Escolha uma música</p></div>
         <button class="ib fav" id="npFav" aria-pressed="false" aria-label="Favoritar"><svg class="i"><use href="#i-heart"/></svg></button>
       </div>
       <div>
@@ -457,6 +525,7 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}
 </div>
 <nav class="tabbar" aria-label="Navegação">
   <button data-go="home" aria-current="true"><svg class="i"><use href="#i-home"/></svg>Início</button>
+  <button data-go="search"><svg class="i"><use href="#i-search"/></svg>Buscar</button>
   <button data-go="lib"><svg class="i"><use href="#i-lib"/></svg>Biblioteca</button>
   <button data-go="add"><svg class="i"><use href="#i-plus"/></svg>Adicionar</button>
 </nav>
@@ -471,7 +540,8 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-const audio = $('audio');
+const audio = $('audio'), audioR = new Audio(); audioR.preload = 'auto';
+let A = audio; // elemento de áudio ativo (audio = arquivo local · audioR = stream remoto)
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = s => { if (!isFinite(s) || s <= 0) return '0:00'; s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2,'0')}:${x}` : `${m}:${x}`; };
 const store = {
@@ -481,96 +551,27 @@ const store = {
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
 const isMobile = () => matchMedia('(max-width:1023px)').matches;
 
-/* ===================== Mix Soundffz (sintetizado) ===================== */
-const DEMOS = [
-  {id:'d1',title:'Noite em Fortaleza',artist:'Estúdio ffz',bpm:96,keyName:'Lá menor',root:57,scale:'minor',prog:[0,5,2,6],k:'x.....x...x.....',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.',b:'x.....x...x...x.',arp:true,pad:'sawtooth',pat:0},
-  {id:'d2',title:'Maré Alta',artist:'Lia Prado',bpm:120,keyName:'Ré dórico',root:50,scale:'dorian',prog:[0,3,0,6],k:'x...x...x...x...',s:'....x.......x...',h:'..x...x...x...x.',b:'x.x...x.x.x...x.',arp:true,pad:'triangle',pat:1},
-  {id:'d3',title:'Asfalto Neon',artist:'Kael Moura',bpm:128,keyName:'Fá# menor',root:54,scale:'minor',prog:[0,0,5,4],k:'x...x...x...x...',s:'....x.......x..x',h:'xxxxxxxxxxxxxxxx',b:'..x...x...x...x.',arp:true,pad:'sawtooth',pat:2},
-  {id:'d4',title:'Café das 6',artist:'Estúdio ffz',bpm:84,keyName:'Dó maior',root:48,scale:'major',prog:[3,2,1,4],k:'x......x..x.....',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.',b:'x......x..x.....',arp:false,pad:'triangle',pat:3},
-  {id:'d5',title:'Forró Digital',artist:'Trio Sertão 808',bpm:110,keyName:'Sol mixolídio',root:55,scale:'mixo',prog:[0,6,3,0],k:'x..x..x.x..x..x.',s:'......x.......x.',h:'x.xxx.xxx.xxx.xx',b:'x..x..x.x..x..x.',arp:true,pad:'triangle',pat:4},
-  {id:'d6',title:'Último Ônibus',artist:'Lia Prado',bpm:72,keyName:'Mi menor',root:52,scale:'minor',prog:[0,3,5,4],k:'x.......x.......',s:'........x.......',h:'..x...x...x...x.',b:'x.......x.....x.',arp:true,pad:'sawtooth',pat:5},
-];
-DEMOS.forEach(d => { d.src = 'demo'; d.bars = Math.max(8, Math.round(46 / (240 / d.bpm))); d.dur = d.bars * 240 / d.bpm + 1.2; d.added = 0; });
-const SCALES = {minor:[0,2,3,5,7,8,10],major:[0,2,4,5,7,9,11],dorian:[0,2,3,5,7,9,10],mixo:[0,2,4,5,7,9,10]};
-const hz = m => 440 * Math.pow(2, (m - 69) / 12);
-
-async function renderDemo(sp){
-  const sr = 22050, beat = 60 / sp.bpm, st = beat / 4;
-  const ctx = new OfflineAudioContext(1, Math.ceil(sr * sp.dur), sr);
-  const deg = (d, oct) => { const s = SCALES[sp.scale]; const o = Math.floor(d / 7); return sp.root + 12 * (oct + o) + s[((d % 7) + 7) % 7]; };
-  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
-  const bus = ctx.createGain(); bus.connect(comp); comp.connect(ctx.destination);
-  bus.gain.setValueAtTime(0.0001, 0); bus.gain.exponentialRampToValueAtTime(0.85, 1.2);
-  bus.gain.setValueAtTime(0.85, sp.dur - 2.5); bus.gain.linearRampToValueAtTime(0, sp.dur - 0.2);
-  const nb = ctx.createBuffer(1, sr, sr), nd = nb.getChannelData(0); for (let i = 0; i < sr; i++) nd[i] = Math.random() * 2 - 1;
-  const tone = (t, m, len, type, vol, cut, det = 0) => {
-    const o = ctx.createOscillator(); o.type = type; o.frequency.value = hz(m); o.detune.value = det;
-    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut;
-    const g = ctx.createGain(); o.connect(f); f.connect(g); g.connect(bus);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
-    g.gain.setValueAtTime(vol, t + len * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-    o.start(t); o.stop(t + len + 0.05);
-  };
-  const kick = t => { const o = ctx.createOscillator(), g = ctx.createGain();
-    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
-    g.gain.setValueAtTime(0.95, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
-    o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.45); };
-  const noise = (t, type, freq, vol, len) => { const s = ctx.createBufferSource(); s.buffer = nb;
-    const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq;
-    const g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-    s.connect(f); f.connect(g); g.connect(bus); s.start(t, Math.random() * 0.5); s.stop(t + len + 0.02); };
-  for (let bar = 0; bar < sp.bars; bar++) {
-    const t0 = bar * 4 * beat + 0.05, d = sp.prog[bar % sp.prog.length];
-    const intro = bar < 2, outro = bar >= sp.bars - 2;
-    [0, 2, 4].forEach(x => { const m = deg(d + x, 0); tone(t0, m, 4 * beat, sp.pad, 0.045, 1600, -7); tone(t0, m, 4 * beat, sp.pad, 0.045, 1600, 7); });
-    for (let s = 0; s < 16; s++) {
-      const t = t0 + s * st;
-      if (!intro && !outro) {
-        if (sp.k[s] === 'x') kick(t);
-        if (sp.s[s] === 'x') { noise(t, 'bandpass', 1900, 0.5, 0.18); tone(t, 54, 0.1, 'triangle', 0.18, 2000); }
-        if (sp.h[s] === 'x') noise(t, 'highpass', 7000, s % 4 === 0 ? 0.22 : 0.12, 0.05);
-      }
-      if (!intro && sp.b[s] === 'x') tone(t, deg(d, -1), st * 2.6, 'sawtooth', 0.2, 420);
-      if (sp.arp && s % 2 === 0 && bar >= 1) { const ch = [0, 2, 4, 7][(s / 2) % 4]; tone(t, deg(d + ch, 1), st * 1.7, 'square', 0.035, 2400); }
-    }
-  }
-  const buf = await ctx.startRendering();
-  return URL.createObjectURL(toWav(buf));
-}
-function toWav(buf){
-  const d = buf.getChannelData(0), sr = buf.sampleRate, n = d.length;
-  const ab = new ArrayBuffer(44 + n * 2), v = new DataView(ab);
-  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-  w(0,'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
-  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36,'data'); v.setUint32(40, n * 2, true);
-  for (let i = 0, o = 44; i < n; i++, o += 2) { const s = Math.max(-1, Math.min(1, d[i])); v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
-  return new Blob([ab], {type:'audio/wav'});
-}
-const rendering = {};
-function ensureUrl(t){
-  if (t.url) return Promise.resolve(t.url);
-  if (!rendering[t.id]) rendering[t.id] = renderDemo(t).then(u => { t.url = u; return u; });
-  return rendering[t.id];
-}
-
 /* ===================== Estado ===================== */
-const tracks = DEMOS.slice();
+const tracks = [];
+const seen = new Map();                        // resultados de busca que ainda não estão na biblioteca
+const cfg = store.get('cfg', {yt:'', jm:''});  // chaves das APIs (ficam só neste navegador)
 let colls = store.get('colls', []);           // playlists do YouTube importadas
 const favs = new Set(store.get('favs', []));
 const S = {
   view:'home', collId:null, filter:'all', query:'',
-  queue:[], qi:-1, ctxName:'Mix Soundffz', current:null, engine:null,
+  queue:[], qi:-1, ctxName:'Soundffz', current:null, engine:null,
   playing:false, loading:false, pos:0, dur:0,
   shuffle: store.get('shuffle', false), repeat: store.get('repeat', 0), vol: store.get('vol', 80),
+  ssrc: store.get('ssrc', (cfg.yt || !cfg.jm) ? 'yt' : 'jm'), sq:'', sres:[], sbusy:false, serr:null, sseq:0, errs:0,
 };
-const byId = id => tracks.find(t => t.id === id);
+const byId = id => tracks.find(t => t.id === id) || seen.get(id);
 const initial = t => ((t.title || '').trim()[0] || '♪').toUpperCase();
 const hashHue = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h) % 360; };
 const SP_KIND = {track:'Música', playlist:'Playlist', album:'Álbum', artist:'Artista', episode:'Episódio', show:'Podcast'};
 
-(store.get('links', []) || []).forEach(t => { if (t && t.id && !byId(t.id)) tracks.push(t); });
+(store.get('links', []) || []).forEach(t => { if (t && t.id && !byId(t.id)) { if (t.src === 'jm') t.url = t.stream; tracks.push(t); } });
 function saveLinks(){
-  store.set('links', tracks.filter(t => t.src === 'yt' || t.src === 'sp').map(({id,src,vid,kind,uri,url,title,artist,cover,dur,added,placeholder}) => ({id,src,vid,kind,uri,url,title,artist,cover,dur,added,placeholder})));
+  store.set('links', tracks.filter(t => t.src === 'yt' || t.src === 'sp' || t.src === 'jm').map(({id,src,vid,kind,uri,url,title,artist,cover,dur,added,placeholder,stream,dl,lic,page}) => ({id,src,vid,kind,uri,url: src === 'jm' ? undefined : url,title,artist,cover,dur,added,placeholder,stream,dl,lic,page})));
   store.set('colls', colls);
 }
 const saveFavs = () => store.set('favs', [...favs]);
@@ -591,7 +592,13 @@ const idb = (() => {
 async function loadSavedFiles(){
   try {
     const recs = await idb.all();
-    (recs || []).forEach(r => { if (!byId(r.id)) tracks.push({id:r.id, src:'file', title:r.title, artist:r.artist, ext:r.ext, dur:r.dur, added:r.added, hue:hashHue(r.title), url:URL.createObjectURL(r.blob)}); });
+    (recs || []).forEach(r => {
+      if (r.src === 'jm') {
+        let t = tracks.find(x => x.id === r.id);
+        if (!t) { t = {id:r.id, src:'jm', title:r.title, artist:r.artist, cover:r.cover, stream:r.stream, dl:r.dl, lic:r.lic, page:r.page, dur:r.dur, added:r.added}; tracks.push(t); }
+        t.offline = true; t.url = URL.createObjectURL(r.blob);
+      } else if (!byId(r.id)) tracks.push({id:r.id, src:'file', title:r.title, artist:r.artist, ext:r.ext, dur:r.dur, added:r.added, hue:hashHue(r.title), url:URL.createObjectURL(r.blob)});
+    });
     if (recs && recs.length) renderAll();
   } catch(e) {}
 }
@@ -709,13 +716,118 @@ function setHint(msg, cls){ const h = $('linkHint'); h.textContent = msg || HINT
 const ytIds = () => tracks.filter(t => t.src === 'yt').sort((a, b) => b.added - a.added).map(t => t.id);
 const spIds = () => tracks.filter(t => t.src === 'sp').sort((a, b) => b.added - a.added).map(t => t.id);
 
+/* ===================== Busca: YouTube e músicas livres ===================== */
+const scache = new Map();
+const unesc = x => { const t = document.createElement('textarea'); t.innerHTML = x; return t.value; };
+const isoSec = x => { const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(x || ''); return m ? (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0) : 0; };
+const isLib = t => tracks.includes(t);
+function norm(t){
+  const ex = tracks.find(x => x.id === t.id) || seen.get(t.id);
+  if (ex) { if (ex.placeholder && t.title) { ex.title = t.title; ex.artist = t.artist; ex.placeholder = false; } if (!ex.dur && t.dur) ex.dur = t.dur; return ex; }
+  seen.set(t.id, t); return t;
+}
+function ensureInLib(t){ if (t && !isLib(t)) { t.added = Date.now(); tracks.push(t); seen.delete(t.id); saveLinks(); } }
+
+async function apiJSON(url, fail){
+  let r; try { r = await fetch(url); } catch(e){ throw new Error('Sem conexão. Confira a internet e tente de novo.'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw fail(r, j);
+  return j;
+}
+const ytApi = (path, params) => {
+  const u = new URL('https://www.googleapis.com/youtube/v3/' + path);
+  Object.entries({...params, key: cfg.yt}).forEach(([k, v]) => u.searchParams.set(k, v));
+  return apiJSON(u, (r, j) => {
+    const e = j.error || {}, why = (e.errors && e.errors[0] && e.errors[0].reason) || '', txt = why + ' ' + (e.message || '');
+    if (/quota|dailyLimit/i.test(txt)) return new Error('A cota diária da API do YouTube acabou (cerca de 100 buscas por dia). Tente amanhã ou use outra chave.');
+    if (/API key not valid|keyInvalid/i.test(txt)) return new Error('A chave do YouTube não é válida. Confira em Ajustes.');
+    if (/accessNotConfigured|has not been used|is disabled/i.test(txt)) return new Error('Ative a “YouTube Data API v3” no projeto onde você criou a chave.');
+    if (/referer|ipRefererBlocked/i.test(txt)) return new Error('Essa chave está restrita a outro site. Libere o endereço deste app nas Credenciais do Google Cloud.');
+    return new Error('O YouTube recusou a busca (' + (why || r.status) + ').');
+  });
+};
+async function searchYt(q){
+  const r = await ytApi('search', {part:'snippet', type:'video', videoCategoryId:'10', videoEmbeddable:'true', maxResults:'25', q});
+  const items = (r.items || []).filter(i => i.id && i.id.videoId);
+  if (!items.length) return [];
+  const det = {};
+  try { const d = await ytApi('videos', {part:'contentDetails,status', id: items.map(i => i.id.videoId).join(',')}); (d.items || []).forEach(v => det[v.id] = v); } catch(e){}
+  return items.filter(i => !det[i.id.videoId] || !det[i.id.videoId].status || det[i.id.videoId].status.embeddable !== false).map(i => {
+    const vid = i.id.videoId, sn = i.snippet || {}, d = det[vid];
+    return norm({id:'yt-' + vid, src:'yt', vid, title: unesc(sn.title || 'Vídeo do YouTube'), artist: unesc(sn.channelTitle || 'YouTube').replace(/\s*-\s*Topic$/i, ''),
+      cover:`https://i.ytimg.com/vi/${vid}/hqdefault.jpg`, dur: d && d.contentDetails ? isoSec(d.contentDetails.duration) : 0, added:0});
+  });
+}
+async function searchJm(q){
+  const u = new URL('https://api.jamendo.com/v3.0/tracks/');
+  const p = {client_id: cfg.jm, format:'json', limit:'30', audioformat:'mp32', imagesize:'300', order: q ? 'relevance' : 'popularity_week'};
+  if (q) p.search = q;
+  Object.entries(p).forEach(([k, v]) => u.searchParams.set(k, v));
+  const j = await apiJSON(u, r => new Error('O Jamendo recusou a busca (' + r.status + '). Confira o Client ID em Ajustes.'));
+  if (j.headers && j.headers.status === 'failed') throw new Error('O Jamendo recusou a busca: ' + (j.headers.error_message || 'confira o Client ID em Ajustes.'));
+  return (j.results || []).filter(r => r.audio).map(r => norm({id:'jm-' + r.id, src:'jm', title:r.name, artist:r.artist_name, cover:r.image || r.album_image || null,
+    stream:r.audio, url:r.audio, dl: r.audiodownload_allowed ? r.audiodownload : null, lic:r.license_ccurl || '', page:r.shareurl || '', dur:+r.duration || 0, added:0}));
+}
+async function doSearch(){
+  const q = S.sq.trim(), src = S.ssrc, my = ++S.sseq;
+  S.serr = null;
+  if (!(src === 'yt' ? cfg.yt : cfg.jm) || (src === 'yt' && !q)) { S.sres = []; S.sbusy = false; renderSearch(); return; }
+  const key = src + '|' + q;
+  if (scache.has(key)) { S.sres = scache.get(key); S.sbusy = false; renderSearch(); return; }
+  S.sbusy = true; S.sres = []; renderSearch();
+  try { const res = await (src === 'yt' ? searchYt(q) : searchJm(q)); scache.set(key, res); if (my === S.sseq) S.sres = res; }
+  catch(e){ if (my === S.sseq) S.serr = e.message || 'Não deu certo.'; }
+  if (my === S.sseq) { S.sbusy = false; renderSearch(); }
+}
+function ensureSearch(){ if (S.ssrc === 'jm' && cfg.jm && !S.sres.length && !S.sbusy && !S.sq && !S.serr) doSearch(); }
+function renderSearch(){
+  const jm = S.ssrc === 'jm', missing = !(jm ? cfg.jm : cfg.yt), l = S.sres;
+  document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.ssrc));
+  $('sq').placeholder = jm ? 'Músicas livres: nome ou artista' : 'Buscar no YouTube: música ou artista';
+  $('sCount').innerHTML = S.sbusy ? '<span class="spin"></span>Buscando…' : (l.length ? (jm && !S.sq ? 'Em alta esta semana · ' : '') + plural(l.length, 'resultado', 'resultados') : '');
+  renderRows($('sList'), l);
+  let html = '';
+  if (missing) html = `<strong>${jm ? 'Falta o Client ID do Jamendo' : 'Falta a chave da API do YouTube'}</strong>É grátis e leva uns 2 minutos para criar.<br><button class="btn pri sm" data-go="cfg">Abrir ajustes</button>`;
+  else if (S.serr) html = `<strong>Não deu certo</strong>${esc(S.serr)}`;
+  else if (!S.sbusy && !l.length) html = S.sq ? `<strong>Nada encontrado</strong>Nenhum resultado para “${esc(S.sq)}”.` : '<strong>Busque uma música</strong>Digite o nome da música ou do artista e aperte Enter.';
+  $('sEmpty').hidden = !html; $('sEmpty').innerHTML = html;
+}
+function renderCfg(){
+  if (document.activeElement !== $('kYt')) $('kYt').value = cfg.yt || '';
+  if (document.activeElement !== $('kJm')) $('kJm').value = cfg.jm || '';
+}
+
+/* Baixar para ouvir offline (só faixas livres que o artista liberou) */
+async function downloadOffline(id){
+  const t = byId(id); if (!t || t.src !== 'jm') return;
+  if (t.dling) return;
+  if (t.offline) { removeOffline(t); return; }
+  if (!t.dl) { toast('O artista não liberou o download dessa faixa.'); return; }
+  ensureInLib(t); t.dling = true; renderAll();
+  try {
+    const r = await fetch(t.dl); if (!r.ok) throw new Error('http ' + r.status);
+    const blob = await r.blob(); if (!blob.size) throw new Error('vazio');
+    await idb.put({id:t.id, src:'jm', title:t.title, artist:t.artist, ext:'MP3', dur:t.dur, added:t.added, cover:t.cover, stream:t.stream, dl:t.dl, lic:t.lic, page:t.page, blob});
+    t.offline = true; t.url = URL.createObjectURL(blob);
+    toast('Salva para ouvir offline');
+  } catch(e){ toast('Não consegui baixar. Confira a internet e tente de novo.'); }
+  t.dling = false; renderAll();
+}
+function removeOffline(t){
+  idb.del(t.id).catch(() => {});
+  if (t.url && t.url.startsWith('blob:')) { try { URL.revokeObjectURL(t.url); } catch(e){} }
+  t.offline = false; t.url = t.stream; toast('Download removido (a faixa continua na biblioteca)'); renderAll();
+}
+
 /* ===================== Coleções ===================== */
 function collections(){
-  const out = [{id:'mix', name:'Mix Soundffz', kind:'Mix', ids:DEMOS.map(d => d.id), cover:'mix', sub:'6 faixas originais'}];
+  const out = [];
   colls.forEach(c => { const ids = c.trackIds.filter(byId); out.push({id:c.id, name:c.name, kind:'Playlist do YouTube', ids, cover:c.cover, sub:(c.author ? c.author + ' · ' : '') + plural(ids.length), removable:true}); });
   const fav = tracks.filter(t => favs.has(t.id)); if (fav.length) out.push({id:'favs', name:'Favoritas', kind:'Curtidas', ids:fav.map(t => t.id), cover:'favs', sub:plural(fav.length)});
   const yt = ytIds(); if (yt.length) out.push({id:'yt', name:'Do YouTube', kind:'YouTube', ids:yt, cover:(byId(yt[0]) || {}).cover, sub:plural(yt.length, 'vídeo', 'vídeos')});
   const sp = spIds(); if (sp.length) out.push({id:'sp', name:'Do Spotify', kind:'Spotify', ids:sp, cover:(sp.map(byId).find(t => t.cover) || {}).cover || 'sp', sub:plural(sp.length, 'link', 'links')});
+  const off = tracks.filter(t => t.offline).sort((a, b) => b.added - a.added); if (off.length) out.push({id:'off', name:'Baixadas', kind:'Offline', ids:off.map(t => t.id), cover:'off', sub:plural(off.length)});
+  const jm = tracks.filter(t => t.src === 'jm').sort((a, b) => b.added - a.added); if (jm.length) out.push({id:'jm', name:'Músicas livres', kind:'Creative Commons', ids:jm.map(t => t.id), cover:(jm.find(t => t.cover) || {}).cover || 'off', sub:plural(jm.length)});
   const fl = tracks.filter(t => t.src === 'file').sort((a, b) => b.added - a.added); if (fl.length) out.push({id:'files', name:'Seus arquivos', kind:'Do aparelho', ids:fl.map(t => t.id), cover:'files', sub:plural(fl.length)});
   return out;
 }
@@ -724,32 +836,34 @@ const getColl = id => collections().find(c => c.id === id) || (id === 'files' ? 
 
 /* ===================== Capas ===================== */
 function artInner(t){
-  if (t.cover) return `<img src="${esc(t.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
-  if (t.src === 'demo') return `<span class="pat p${t.pat}"></span>`;
+  if (t.cover) return `<img src="${esc(t.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`;
   if (t.src === 'sp') return `<span class="pat p2"></span>`;
   return `<span class="pat pf" style="--h:${t.hue || 200}">${esc(initial(t))}</span>`;
 }
 function collInner(c){
-  if (c.cover === 'mix') return `<span class="quad">${DEMOS.slice(0, 4).map(d => `<span class="pat p${d.pat}"></span>`).join('')}</span>`;
+  if (c.cover === 'off') return `<span class="pat pf" style="--h:210"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-dl"/></svg></span>`;
   if (c.cover === 'favs') return `<span class="pat pfav"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-heart-f"/></svg></span>`;
   if (c.cover === 'files') return `<span class="pat pf" style="--h:30"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-file"/></svg></span>`;
   if (c.cover === 'sp' || !c.cover) return `<span class="pat p2"></span>`;
   return `<img src="${esc(c.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
 }
-function srcLabel(t){ return t.src === 'demo' ? 'Mix' : t.src === 'yt' ? 'YouTube' : t.src === 'sp' ? 'Spotify' : (t.ext || 'Arquivo'); }
+function srcLabel(t){ return t.src === 'yt' ? 'YouTube' : t.src === 'sp' ? 'Spotify' : t.src === 'jm' ? 'Livre' : (t.ext || 'Arquivo'); }
 
 /* ===================== Render ===================== */
 const ICON = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
 function rowHTML(t, i){
-  const on = t.id === S.current;
+  const on = t.id === S.current, lib = isLib(t);
   const idx = on ? (S.loading ? '<span class="spin" aria-label="Carregando"></span>' : `<span class="eq${S.playing ? '' : ' paused'}"><i></i><i></i><i></i></span>`) : i + 1;
   const sub = t.src === 'sp' ? (SP_KIND[t.kind] || 'Link') : t.artist;
+  const offTag = t.offline ? '<span class="src off">Offline</span>' : '';
   return `<li class="${on ? 'on' : ''}" data-id="${esc(t.id)}">
     <button class="rm" data-act="play" aria-label="Tocar ${esc(t.title)}"><span class="idx">${idx}</span><span class="cv sm">${artInner(t)}</span>
-      <span class="meta"><b>${esc(t.title)}</b><small><span class="src">${esc(srcLabel(t))}</span>${esc(sub)}</small></span></button>
+      <span class="meta"><b>${esc(t.title)}</b><small><span class="src">${esc(srcLabel(t))}</span>${offTag}${esc(sub)}</small></span></button>
+    ${lib ? '' : `<button class="ib" data-act="add" aria-label="Adicionar à biblioteca">${ICON('plus')}</button>`}
+    ${t.src === 'jm' && (t.dl || t.offline) ? `<button class="ib dl${t.offline ? ' on' : ''}" data-act="dl" aria-label="${t.offline ? 'Remover download' : 'Baixar para ouvir offline'}">${t.dling ? '<span class="spin"></span>' : ICON(t.offline ? 'check' : 'dl')}</button>` : ''}
     <button class="ib fav" data-act="fav" aria-pressed="${favs.has(t.id)}" aria-label="${favs.has(t.id) ? 'Tirar das favoritas' : 'Favoritar'}">${ICON(favs.has(t.id) ? 'heart-f' : 'heart')}</button>
     <span class="dur">${t.dur ? fmt(t.dur) : ''}</span>
-    ${t.src !== 'demo' ? `<button class="ib del" data-act="del" aria-label="Remover">${ICON('x')}</button>` : '<span class="ib" aria-hidden="true"></span>'}
+    ${lib ? `<button class="ib del" data-act="del" aria-label="Remover">${ICON('x')}</button>` : ''}
   </li>`;
 }
 function renderRows(el, list){ el.innerHTML = list.map(rowHTML).join(''); el.dataset.ids = list.map(t => t.id).join(','); }
@@ -764,10 +878,12 @@ function renderHome(){
     + spCards.map(t => `<button class="card" data-play="${esc(t.id)}"><span class="cv">${artInner(t)}<span class="tagl">Spotify</span></span><span><b>${esc(t.title)}</b><small>${esc(SP_KIND[t.kind] || '')}</small></span></button>`).join('');
   const recent = tracks.slice().sort((a, b) => (b.added - a.added)).slice(0, 10);
   renderRows($('homeList'), recent);
+  $('homeEmpty').hidden = tracks.length > 0; $('homeLib').hidden = !tracks.length;
 }
 function libList(){
-  let l = tracks.slice().sort((a, b) => b.added - a.added || DEMOS.indexOf(a) - DEMOS.indexOf(b));
+  let l = tracks.slice().sort((a, b) => b.added - a.added);
   if (S.filter === 'fav') l = l.filter(t => favs.has(t.id));
+  else if (S.filter === 'off') l = l.filter(t => t.offline || t.src === 'file');
   else if (S.filter !== 'all') l = l.filter(t => t.src === S.filter);
   if (S.query) { const q = S.query.toLowerCase(); l = l.filter(t => (t.title + ' ' + t.artist).toLowerCase().includes(q)); }
   return l;
@@ -780,7 +896,7 @@ function renderLib(){
   const e = $('libEmpty'); e.hidden = l.length > 0;
   if (!l.length) e.innerHTML = S.query ? `<strong>Nada encontrado</strong>Nenhum resultado para “${esc(S.query)}”.`
     : S.filter === 'fav' ? '<strong>Nenhuma favorita ainda</strong>Toque no coração de uma música para guardar aqui.'
-    : '<strong>Nada aqui ainda</strong>Cole um link do YouTube ou do Spotify na tela Início, ou adicione arquivos.';
+    : '<strong>Nada aqui ainda</strong>Use a aba Buscar para achar músicas, ou cole um link na tela Início.';
 }
 function renderColl(){
   const c = getColl(S.collId); if (!c) { go('home'); return; }
@@ -799,17 +915,16 @@ function renderSide(){
   document.querySelectorAll('.snav button, .tabbar button').forEach(b => b.setAttribute('aria-current', b.dataset.go === S.view));
 }
 function renderView(){
-  $('vHome').hidden = S.view !== 'home'; $('vLib').hidden = S.view !== 'lib'; $('vColl').hidden = S.view !== 'coll';
-  if (S.view === 'home') renderHome(); else if (S.view === 'lib') renderLib(); else renderColl();
+  $('vHome').hidden = S.view !== 'home'; $('vLib').hidden = S.view !== 'lib'; $('vColl').hidden = S.view !== 'coll'; $('vSearch').hidden = S.view !== 'search'; $('vCfg').hidden = S.view !== 'cfg';
+  if (S.view === 'home') renderHome(); else if (S.view === 'lib') renderLib(); else if (S.view === 'search') renderSearch(); else if (S.view === 'cfg') renderCfg(); else renderColl();
   renderSide();
 }
 function setIcon(btn, name){ const u = btn.querySelector('use'); if (u) u.setAttribute('href', '#i-' + name); }
 function renderPlayer(){
   const t = byId(S.current);
   $('mini').hidden = !t;
-  const show = t || DEMOS[0];
-  $('npCover').innerHTML = artInner(show);
-  $('npTitle').textContent = t ? t.title : 'Mix Soundffz';
+  $('npCover').innerHTML = t ? artInner(t) : '<span class="pat p0"></span>';
+  $('npTitle').textContent = t ? t.title : 'Soundffz';
   $('npArtist').textContent = t ? (t.src === 'sp' ? `${SP_KIND[t.kind] || 'Link'} · Spotify` : t.artist) : 'Escolha uma música para começar';
   $('npFrom').textContent = t ? S.ctxName : 'Soundffz';
   if (t) { $('miniCv').innerHTML = artInner(t); $('miniTitle').textContent = t.title; $('miniArtist').textContent = t.src === 'sp' ? 'Spotify' : t.artist; }
@@ -822,7 +937,7 @@ function renderPlayer(){
   $('stage').dataset.mode = S.engine === 'yt' ? 'yt' : S.engine === 'sp' ? 'sp' : 'art';
   if (t && t.src === 'sp') $('spSt').dataset.kind = (t.kind === 'track' || t.kind === 'episode') ? 'short' : 'tall';
   const ext = $('npExt');
-  if (t && (t.src === 'yt' || t.src === 'sp')) { ext.hidden = false; ext.href = t.src === 'yt' ? `https://www.youtube.com/watch?v=${t.vid}` : t.url; ext.querySelector('span').textContent = t.src === 'yt' ? 'Abrir no YouTube' : 'Abrir no Spotify'; }
+  if (t && (t.src === 'yt' || t.src === 'sp' || (t.src === 'jm' && (t.lic || t.page)))) { ext.hidden = false; ext.href = t.src === 'yt' ? `https://www.youtube.com/watch?v=${t.vid}` : t.src === 'jm' ? (t.lic || t.page) : t.url; ext.querySelector('span').textContent = t.src === 'yt' ? 'Abrir no YouTube' : t.src === 'jm' ? 'Licença da faixa' : 'Abrir no Spotify'; }
   else ext.hidden = true;
   $('vol').disabled = S.engine === 'sp';
   const note = $('npNote');
@@ -843,16 +958,19 @@ let prevHash = '';
 function go(view, arg){
   if (view === 'add') { go('home'); setTimeout(() => { $('link').focus(); $('linkForm').scrollIntoView({block:'center', behavior:'smooth'}); }, 60); return; }
   if (view === 'back') { if (history.length > 1 && prevHash !== null) history.back(); else go('home'); return; }
-  const h = view === 'lib' ? '#biblioteca' : view === 'coll' ? '#colecao/' + encodeURIComponent(arg) : '';
+  const h = view === 'lib' ? '#biblioteca' : view === 'search' ? '#buscar' : view === 'cfg' ? '#ajustes' : view === 'coll' ? '#colecao/' + encodeURIComponent(arg) : '';
   if (location.hash !== h) { prevHash = location.hash; history.pushState(null, '', h || location.pathname + location.search); }
   route(true);
 }
 function route(scroll){
   const h = decodeURIComponent(location.hash.slice(1));
   if (h === 'biblioteca') S.view = 'lib';
+  else if (h === 'buscar') S.view = 'search';
+  else if (h === 'ajustes') S.view = 'cfg';
   else if (h.startsWith('colecao/')) { S.view = 'coll'; S.collId = h.slice(8); }
   else S.view = 'home';
   renderView(); if (scroll) window.scrollTo(0, 0);
+  if (S.view === 'search') ensureSearch();
 }
 addEventListener('popstate', () => route(true));
 
@@ -869,11 +987,22 @@ function ensureGraph(){
     freq = new Uint8Array(analyser.frequencyBinCount);
   } catch(e) { actx = {state:'running', resume(){}}; analyser = null; }
 }
-audio.addEventListener('play', () => { if (actx && actx.state === 'suspended') actx.resume(); if (S.engine === 'audio') { S.playing = true; S.loading = false; renderAll(); } });
-audio.addEventListener('pause', () => { if (S.engine === 'audio') { S.playing = false; renderAll(); } });
-audio.addEventListener('ended', () => { if (S.engine === 'audio') next(true); });
-audio.addEventListener('timeupdate', () => { if (S.engine === 'audio') { S.pos = audio.currentTime; S.dur = isFinite(audio.duration) ? audio.duration : S.dur; updateTime(); } });
-audio.addEventListener('loadedmetadata', () => { const t = byId(S.current); if (S.engine === 'audio' && t && isFinite(audio.duration)) { t.dur = S.dur = audio.duration; updateTime(); } });
+[audio, audioR].forEach(el => {
+  const mine = () => S.engine === 'audio' && el === A;
+  el.addEventListener('play', () => { if (actx && actx.state === 'suspended') actx.resume(); if (mine()) { S.playing = true; S.loading = false; S.errs = 0; renderAll(); } });
+  el.addEventListener('pause', () => { if (mine()) { S.playing = false; renderAll(); } });
+  el.addEventListener('ended', () => { if (mine()) next(true); });
+  el.addEventListener('timeupdate', () => { if (mine()) { S.pos = el.currentTime; S.dur = isFinite(el.duration) ? el.duration : S.dur; updateTime(); } });
+  el.addEventListener('loadedmetadata', () => { const t = byId(S.current); if (mine() && t && isFinite(el.duration)) { t.dur = S.dur = el.duration; updateTime(); } });
+  el.addEventListener('waiting', () => { if (mine() && !el.paused) { S.loading = true; renderAll(); } });
+  el.addEventListener('playing', () => { if (mine() && S.loading) { S.loading = false; renderAll(); } });
+  el.addEventListener('error', () => {
+    if (!mine() || !el.getAttribute('src')) return;
+    S.loading = false; S.playing = false; renderAll();
+    if (++S.errs >= Math.max(1, S.queue.length)) { toast('Não consegui tocar. Sem internet? Baixe as faixas para ouvir offline.'); return; }
+    toast('Faixa indisponível. Pulando…'); setTimeout(() => { if (mine()) next(true); }, 1200);
+  });
+});
 
 // 2) YouTube (IFrame API)
 let yt = null, ytReady = false, ytApiResolve, ytReadyResolve;
@@ -939,7 +1068,7 @@ async function spLoad(t){
 }
 
 function stopOthers(engine){
-  if (engine !== 'audio' && !audio.paused) audio.pause();
+  if (engine !== 'audio') { audio.pause(); audioR.pause(); }
   if (engine !== 'yt' && ytReady) { try { yt.pauseVideo(); } catch(e){} }
   if (engine !== 'sp' && spCtrl) { try { spCtrl.pause(); } catch(e){} }
 }
@@ -951,10 +1080,11 @@ async function load(id){
   S.pos = 0; S.dur = t.dur || 0; S.playing = false; S.loading = true;
   stopOthers(S.engine); renderAll();
   if (S.engine === 'audio') {
-    try { await ensureUrl(t); } catch(e) { S.loading = false; renderAll(); toast('Não consegui tocar essa faixa.'); return; }
-    if (S.current !== id) return;
-    audio.src = t.url; audio.volume = S.vol / 100;
-    audio.play().catch(() => { S.loading = false; renderAll(); });
+    if (!t.url) { S.loading = false; renderAll(); toast('Não consegui tocar essa faixa.'); return; }
+    A = t.url.startsWith('blob:') ? audio : audioR;
+    (A === audio ? audioR : audio).pause();
+    A.src = t.url; A.volume = S.vol / 100;
+    A.play().catch(() => { S.loading = false; renderAll(); });
     setMediaSession(t);
   } else if (S.engine === 'yt') {
     if (isMobile()) openNP();
@@ -974,20 +1104,20 @@ function playFrom(ids, id, name){
 }
 function toggle(){
   ensureGraph();
-  if (!S.current) { playFrom(DEMOS.map(d => d.id), DEMOS[0].id, 'Mix Soundffz'); return; }
-  if (S.engine === 'audio') { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); }
+  if (!S.current) { go('search'); return; }
+  if (S.engine === 'audio') { if (A.paused) A.play().catch(() => {}); else A.pause(); }
   else if (S.engine === 'yt' && ytReady) { try { S.playing ? yt.pauseVideo() : yt.playVideo(); } catch(e){} }
   else if (S.engine === 'sp' && spCtrl) { try { spCtrl.togglePlay(); } catch(e){} }
 }
 function seekTo(sec){
-  if (S.engine === 'audio') audio.currentTime = sec;
+  if (S.engine === 'audio') A.currentTime = sec;
   else if (S.engine === 'yt' && ytReady) yt.seekTo(sec, true);
   else if (S.engine === 'sp' && spCtrl) spCtrl.seek(sec);
   S.pos = sec; updateTime();
 }
 function next(auto){
   if (!S.queue.length) return;
-  if (auto && S.repeat === 2) { seekTo(0); if (S.engine === 'audio') audio.play().catch(() => {}); else if (S.engine === 'yt') yt.playVideo(); else if (spCtrl) spCtrl.play(); return; }
+  if (auto && S.repeat === 2) { seekTo(0); if (S.engine === 'audio') A.play().catch(() => {}); else if (S.engine === 'yt') yt.playVideo(); else if (spCtrl) spCtrl.play(); return; }
   if (S.shuffle && S.queue.length > 1) { let n; do { n = Math.floor(Math.random() * S.queue.length); } while (n === S.qi); S.qi = n; }
   else if (S.qi + 1 < S.queue.length) S.qi++;
   else if (S.repeat === 1 || !auto) S.qi = 0;
@@ -1001,24 +1131,25 @@ function prev(){
 }
 function setMediaSession(t){
   try { if ('mediaSession' in navigator) {
-    navigator.mediaSession.metadata = new MediaMetadata({title:t.title, artist:t.artist, album:'Soundffz', artwork:[{src:'icon-512.png', sizes:'512x512', type:'image/png'}]});
+    navigator.mediaSession.metadata = new MediaMetadata({title:t.title, artist:t.artist, album:'Soundffz', artwork:[{src: t.cover || 'icon-512.png', sizes:'512x512', type: t.cover ? '' : 'image/png'}]});
     navigator.mediaSession.setActionHandler('play', toggle); navigator.mediaSession.setActionHandler('pause', toggle);
     navigator.mediaSession.setActionHandler('nexttrack', () => next(false)); navigator.mediaSession.setActionHandler('previoustrack', prev);
   } } catch(e){}
 }
 function toggleFav(id){
   if (!id) return;
-  if (favs.has(id)) { favs.delete(id); toast('Tirada das favoritas'); } else { favs.add(id); toast('Salva nas favoritas'); }
+  if (favs.has(id)) { favs.delete(id); toast('Tirada das favoritas'); } else { ensureInLib(byId(id)); favs.add(id); toast('Salva nas favoritas'); }
   saveFavs(); renderAll();
 }
 function removeTrack(id){
-  const t = byId(id); if (!t || t.src === 'demo') return;
+  const t = byId(id); if (!t || !isLib(t)) return;
   if (S.current === id) { stopOthers('none'); S.current = null; S.engine = null; S.playing = false; }
   tracks.splice(tracks.indexOf(t), 1);
   colls.forEach(c => c.trackIds = c.trackIds.filter(x => x !== id));
   S.queue = S.queue.filter(x => x !== id);
   favs.delete(id); saveFavs(); saveLinks();
-  if (t.src === 'file') { idb.del(id).catch(() => {}); try { URL.revokeObjectURL(t.url); } catch(e){} }
+  if (t.src === 'file' || t.offline) { idb.del(id).catch(() => {}); try { URL.revokeObjectURL(t.url); } catch(e){} }
+  if (t.src === 'jm') { t.offline = false; t.url = t.stream; seen.set(t.id, t); }
   toast('Removida'); renderAll();
 }
 function removeColl(cid){
@@ -1039,7 +1170,7 @@ function draw(){
     const r = canvas.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
     if (r.width && canvas.width !== Math.round(r.width * dpr)) { canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr); }
     const W = canvas.width, H = canvas.height; g2.clearRect(0, 0, W, H);
-    const live = analyser && !audio.paused && S.engine === 'audio';
+    const live = analyser && A === audio && !audio.paused && S.engine === 'audio';
     if (live) analyser.getByteFrequencyData(freq);
     if (live || !reduced) {
       const n = 28, gap = W * 0.012, bw = (W - gap * (n + 1)) / n, tm = performance.now() / 1000;
@@ -1071,6 +1202,8 @@ document.addEventListener('click', e => {
   if (act) {
     const li = act.closest('li'), id = li.dataset.id, ol = li.closest('ol');
     if (act.dataset.act === 'fav') toggleFav(id);
+    else if (act.dataset.act === 'add') { ensureInLib(byId(id)); toast('Adicionada à biblioteca'); renderAll(); }
+    else if (act.dataset.act === 'dl') downloadOffline(id);
     else if (act.dataset.act === 'del') {
       if (act.classList.contains('confirm')) removeTrack(id);
       else { act.classList.add('confirm'); act.textContent = 'Remover'; setTimeout(() => { if (act.isConnected) { act.classList.remove('confirm'); act.innerHTML = ICON('x'); } }, 3000); }
@@ -1078,12 +1211,21 @@ document.addEventListener('click', e => {
     else if (id === S.current) { toggle(); if (isMobile() && S.engine !== 'audio') openNP(); }
     else {
       const ids = (ol.dataset.ids || '').split(',').filter(Boolean);
-      const name = S.view === 'coll' ? (getColl(S.collId) || {}).name : S.view === 'lib' ? 'Biblioteca' : 'Adicionadas';
+      const name = S.view === 'coll' ? (getColl(S.collId) || {}).name : S.view === 'lib' ? 'Biblioteca' : S.view === 'search' ? 'Busca' : 'Adicionadas';
       playFrom(ids, id, name);
     }
   }
 });
 $('linkForm').addEventListener('submit', e => { e.preventDefault(); submitLink(); });
+$('sForm').addEventListener('submit', e => { e.preventDefault(); S.sq = $('sq').value.trim(); $('sq').blur(); doSearch(); });
+document.querySelectorAll('#seg button').forEach(b => b.onclick = () => { S.ssrc = b.dataset.s; store.set('ssrc', S.ssrc); S.sres = []; S.serr = null; S.sseq++; S.sbusy = false; if (S.sq || (S.ssrc === 'jm' && cfg.jm)) doSearch(); else renderSearch(); });
+$('cfgForm').addEventListener('submit', e => {
+  e.preventDefault();
+  cfg.yt = $('kYt').value.trim(); cfg.jm = $('kJm').value.trim(); store.set('cfg', cfg);
+  scache.clear(); S.sres = []; S.serr = null; toast('Ajustes salvos');
+  if (!cfg.yt && cfg.jm) S.ssrc = 'jm'; else if (cfg.yt && !cfg.jm) S.ssrc = 'yt';
+  store.set('ssrc', S.ssrc); go('search');
+});
 $('link').addEventListener('input', e => { const v = e.target.value.trim(); if (!v) { setHint(); return; } const d = describe(parseLink(v)); if (!d) setHint('Ainda não reconheci esse link.', 'err'); else setHint(d.ok || d.err, d.ok ? 'ok' : 'err'); });
 $('link').addEventListener('paste', () => setTimeout(() => { const d = describe(parseLink($('link').value)); if (d && d.ok) submitLink(); }, 30));
 $('fileLabel').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
@@ -1104,7 +1246,7 @@ let seeking = false;
 $('seek').addEventListener('input', e => { seeking = true; const p = e.target.value / 1000; e.target.style.setProperty('--p', p * 100 + '%'); $('tCur').textContent = fmt(p * (S.dur || 0)); });
 $('seek').addEventListener('change', e => { seeking = false; if (S.dur) seekTo(e.target.value / 1000 * S.dur); });
 const vol = $('vol'); vol.value = S.vol;
-const applyVol = () => { S.vol = +vol.value; audio.volume = S.vol / 100; if (ytReady) { try { yt.setVolume(S.vol); } catch(e){} } vol.style.setProperty('--p', S.vol + '%'); store.set('vol', S.vol); };
+const applyVol = () => { S.vol = +vol.value; audio.volume = audioR.volume = S.vol / 100; if (ytReady) { try { yt.setVolume(S.vol); } catch(e){} } vol.style.setProperty('--p', S.vol + '%'); store.set('vol', S.vol); };
 vol.addEventListener('input', applyVol); applyVol();
 document.addEventListener('keydown', e => {
   if (e.target.matches('input, textarea')) return;
@@ -1142,16 +1284,15 @@ const doInstall = async () => { if (!deferredPrompt) return; deferredPrompt.prom
 $('installBtn').onclick = $('installBtnM').onclick = doInstall;
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
-if (location.protocol === 'file:') {
+if (!/^https?:$/.test(location.protocol)) {
   const b = $('banner'); b.hidden = false;
-  b.innerHTML = '<b>Você abriu o arquivo direto do computador.</b> O Mix e seus arquivos funcionam, mas o YouTube e o Spotify só tocam com o Soundffz num site (https). Veja o LEIA-ME para colocar no ar de graça.';
+  b.innerHTML = '<b>Você abriu o arquivo direto do aparelho.</b> Assim só os seus arquivos tocam. A busca, o YouTube e o Spotify precisam do Soundffz num site (https). Veja o LEIA-ME para colocar no ar de graça.';
 }
 
 /* Inicialização */
 route(false);
 renderPlayer();
 loadSavedFiles();
-(async () => { await new Promise(r => setTimeout(r, 500)); for (const d of DEMOS) { try { await ensureUrl(d); } catch(e){} } })();
 ['https://www.youtube.com/iframe_api', 'https://open.spotify.com/embed/iframe-api/v1'].forEach(src => { const s = document.createElement('script'); s.src = src; s.async = true; document.body.appendChild(s); });
 })();
 </script>
