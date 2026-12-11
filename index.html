@@ -313,6 +313,88 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}
 .drop{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.86);color:#fff;display:grid;place-items:center;font-family:var(--display);font-stretch:125%;font-weight:800;font-size:28px;border:2px dashed var(--accent)}
 #ytImport{position:fixed;left:-9999px;top:0;width:200px;height:200px;overflow:hidden}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.eq i{height:10px}}
+
+/* ============ Soundffz · identidade "fio" ============
+   Preto, branco e uma única linha azul fina que costura o app:
+   sublinhado do cabeçalho, varredura quando toca, faixa ativa, barra de progresso e abas. */
+:root{--r:4px}
+.logo{text-transform:lowercase;font-weight:900;letter-spacing:-.05em}
+.logo .mk{border-radius:4px}
+.logo .mk::after{display:none}
+.logo b{color:transparent;-webkit-text-stroke:1px var(--fg);font-weight:900}
+.mtop{position:relative;padding-block:12px 14px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.mtop::after{content:"";position:absolute;left:0;bottom:-1px;width:56px;height:2px;background:var(--accent)}
+body.playing .mtop::after{animation:fio 2.8s ease-in-out infinite alternate}
+@keyframes fio{from{left:0}to{left:calc(100% - 56px)}}
+
+.hero{padding-block:18px 8px}
+.wm{font-family:var(--display);font-stretch:125%;font-weight:900;font-size:clamp(44px,16.5vw,150px);line-height:.88;letter-spacing:-.065em;text-transform:lowercase;white-space:nowrap;margin:0 0 0 -.04em}
+.wm b{font-weight:900;color:transparent;-webkit-text-stroke:2px var(--fg);letter-spacing:-.025em}
+.sigline{position:relative;height:2px;background:var(--line);margin:14px -18px 22px;overflow:hidden}
+.sigline i{position:absolute;left:0;top:0;height:2px;width:22%;background:var(--accent)}
+body.playing .sigline i{animation:varre 2.6s cubic-bezier(.5,0,.2,1) infinite}
+@keyframes varre{from{transform:translateX(-100%)}to{transform:translateX(460%)}}
+.greet{font-family:var(--display);font-stretch:112%;font-weight:800;font-size:clamp(22px,5.4vw,32px);line-height:1.1;letter-spacing:-.03em;margin:0}
+.greet .dot{color:var(--accent)}
+.hero .date{font-family:var(--body);font-size:14px;letter-spacing:0;text-transform:none;margin:6px 0 0;color:var(--muted)}
+@media (min-width:1024px){.sigline{margin-inline:0}}
+
+/* listas: sem caixas, só um fio à esquerda que fica azul na faixa que toca */
+ol.list{gap:0}
+ol.list li{border-radius:0;padding-right:0;position:relative}
+ol.list li:hover,ol.list li.on{background:transparent}
+ol.list li::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:1px;background:var(--line);transition:background .15s}
+ol.list li:hover::before{background:var(--fg)}
+ol.list li.on::before{width:2px;background:var(--accent)}
+.rm{padding:11px 4px 11px 16px}
+.meta b{font-size:16px;font-weight:650}
+.idx,.dur,.times,.count{font-family:var(--body);font-variant-numeric:tabular-nums}
+.count{font-size:13px;margin:6px 0 8px 2px}
+.src{font-family:var(--body);text-transform:none;letter-spacing:0;font-size:11.5px;border-radius:3px;padding:1px 6px}
+.cv,.card .cv{border-radius:4px}
+.cv.sm{border-radius:3px}
+.chead .cv,.art-st .cv{border-radius:4px;box-shadow:none}
+.art-st canvas{border-radius:4px}
+.card .cv .tagl{font-family:var(--body);text-transform:none;letter-spacing:0;font-size:11.5px;border-radius:3px}
+.kicker{font-family:var(--body);text-transform:none;letter-spacing:0;font-size:13px;color:var(--muted)}
+.np-from span{font-family:var(--body);text-transform:none;letter-spacing:0;font-size:12px}
+
+/* filtros e abas viram texto com linha azul embaixo */
+.chips,.seg{gap:22px}
+.chips button,.seg button{height:38px;padding:0 1px;border:0;border-radius:0;background:none;color:var(--muted);position:relative;font-weight:600;font-size:14px}
+.chips button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:none;color:var(--fg);border:0}
+.chips button[aria-pressed="true"]::after,.seg button[aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--accent)}
+
+/* botões retos; o play é o único círculo */
+.btn{border-radius:4px;height:46px}
+.btn.sm{height:38px}
+.pill{border-radius:4px}
+.empty{border:1px solid var(--line);border-radius:4px}
+.banner,.toast,.how{border-radius:4px}
+
+/* campos: sublinhado que acende em azul */
+.linkbar{background:none;border:0;border-radius:0;padding:0;gap:14px}
+.lb-field{border-bottom:1px solid var(--line);padding:0 2px;transition:border-color .2s,box-shadow .2s}
+.lb-field input{height:50px;font-size:16px}
+.lb-hint{padding:0 2px}
+.search{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 2px;height:54px;transition:border-color .2s,box-shadow .2s}
+.lb-field:focus-within,.search:focus-within{border-color:var(--accent);box-shadow:0 1px 0 var(--accent)}
+.field input,.field textarea{border-radius:4px}
+.field textarea{width:100%;min-height:220px;padding:12px 14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:15px;line-height:1.5;outline:none;resize:vertical}
+.field textarea:focus{border-color:var(--accent)}
+
+/* barra de progresso = o fio */
+input[type=range]::-webkit-slider-runnable-track{height:2px;border-radius:0;background:linear-gradient(to right,var(--accent) var(--p),var(--line) var(--p))}
+input[type=range]::-moz-range-track{height:2px;border-radius:0;background:linear-gradient(to right,var(--accent) var(--p),var(--line) var(--p))}
+input[type=range]::-webkit-slider-thumb{width:3px;height:16px;border-radius:0;background:var(--accent);margin-top:-7px}
+input[type=range]::-moz-range-thumb{width:3px;height:16px;border-radius:0;background:var(--accent);border:0}
+.np-brand{font-family:var(--display);font-stretch:125%;font-weight:900;font-size:16px;letter-spacing:-.05em;text-transform:lowercase;margin-top:4px}
+.np-brand b{font-weight:900;color:transparent;-webkit-text-stroke:.8px var(--fg)}
+
+/* mini player e abas */
+.mini{left:0;right:0;border-radius:0;background:var(--bg);box-shadow:none;border-top:1px solid var(--line)}
+.mini-bar{left:0;right:0;top:0;bottom:auto;height:2px;border-radius:0}
+.tabbar button[aria-current="true"]::after{top:-6px;left:18%;right:18%;width:auto;height:2px;border-radius:0}
 </style>
 </head>
 <body>
@@ -375,17 +457,20 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}
 
     <!-- Início -->
     <section id="vHome">
-      <div class="hello">
+      <div class="hero">
+        <div class="wm" role="img" aria-label="Soundffz">sound<b>ffz</b></div>
+        <div class="sigline" aria-hidden="true"><i></i></div>
+        <h1 class="greet" id="greet">Boa noite<span class="dot">.</span></h1>
         <p class="date" id="date"></p>
-        <h1 class="big" id="greet">Boa noite<span class="dot">.</span></h1>
       </div>
       <form class="linkbar" id="linkForm" autocomplete="off">
         <label class="lb-field" for="link"><svg class="i"><use href="#i-link"/></svg><input id="link" type="text" inputmode="url" placeholder="Cole um link do YouTube ou do Spotify" spellcheck="false"></label>
         <div class="lb-actions">
           <button class="btn pri" type="submit">Adicionar</button>
           <label class="btn gho" for="file" tabindex="0" id="fileLabel"><svg class="i"><use href="#i-file"/></svg>Arquivos</label>
+          <button class="btn gho" type="button" data-go="imp">Colar lista</button>
         </div>
-        <div class="lb-hint" id="linkHint">Vídeos e playlists do YouTube · músicas, álbuns e playlists do Spotify · MP3 do seu aparelho</div>
+        <div class="lb-hint" id="linkHint">Cole um link do YouTube ou do Spotify. Para trazer uma playlist inteira, use Colar lista.</div>
       </form>
 
       <div class="empty" id="homeEmpty" hidden style="margin-top:28px"><strong>Sua biblioteca está vazia</strong>Busque uma música no YouTube ou nas músicas livres (que dá pra baixar e ouvir offline).<br><button class="btn pri sm" data-go="search">Buscar músicas</button></div>
@@ -422,11 +507,28 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}
       <form class="search" id="sForm" role="search" autocomplete="off"><svg class="i"><use href="#i-search"/></svg><input id="sq" type="search" enterkeyhint="search" placeholder="Música ou artista" autocomplete="off"></form>
       <div class="seg" id="seg">
         <button data-s="yt" aria-pressed="true">YouTube</button>
-        <button data-s="jm" aria-pressed="false">Músicas livres · offline</button>
+        <button data-s="jm" aria-pressed="false">Músicas livres (offline)</button>
       </div>
       <div class="count" id="sCount"></div>
       <ol class="list" id="sList"></ol>
       <div class="empty" id="sEmpty" hidden></div>
+    </section>
+
+    <!-- Importar lista -->
+    <section id="vImp" hidden>
+      <div class="phead"><h1 class="big">Colar lista<span class="dot">.</span></h1></div>
+      <form class="cfg" id="impForm" autocomplete="off">
+        <div class="field">
+          <label for="impName">Nome da playlist</label>
+          <input id="impName" type="text" maxlength="60" placeholder="Minha playlist">
+        </div>
+        <div class="field">
+          <label for="impText">Músicas, uma por linha</label>
+          <textarea id="impText" spellcheck="false" placeholder="Anitta - Envolver&#10;Henrique e Juliano - Flor e o Beija-Flor&#10;Imagine Dragons - Believer"></textarea>
+          <p>Escreva como “Artista - Música”. O app procura cada música no YouTube só na hora de tocar, então a cota da busca não acaba de uma vez. Funciona com a lista de qualquer playlist, inclusive do Spotify.</p>
+        </div>
+        <div><button class="btn pri" type="submit">Criar playlist</button></div>
+      </form>
     </section>
 
     <!-- Ajustes -->
@@ -508,6 +610,7 @@ input[type=range]:disabled{opacity:.35;cursor:not-allowed}
         <a class="ext" id="npExt" target="_blank" rel="noopener" hidden><svg class="i"><use href="#i-ext"/></svg><span></span></a>
       </div>
       <p class="np-note" id="npNote" hidden></p>
+      <div class="np-brand" aria-hidden="true">sound<b>ffz</b></div>
     </div>
   </aside>
 </div>
@@ -571,7 +674,7 @@ const SP_KIND = {track:'Música', playlist:'Playlist', album:'Álbum', artist:'A
 
 (store.get('links', []) || []).forEach(t => { if (t && t.id && !byId(t.id)) { if (t.src === 'jm') t.url = t.stream; tracks.push(t); } });
 function saveLinks(){
-  store.set('links', tracks.filter(t => t.src === 'yt' || t.src === 'sp' || t.src === 'jm').map(({id,src,vid,kind,uri,url,title,artist,cover,dur,added,placeholder,stream,dl,lic,page}) => ({id,src,vid,kind,uri,url: src === 'jm' ? undefined : url,title,artist,cover,dur,added,placeholder,stream,dl,lic,page})));
+  store.set('links', tracks.filter(t => t.src === 'yt' || t.src === 'sp' || t.src === 'jm').map(({id,src,vid,kind,uri,url,title,artist,cover,dur,added,placeholder,stream,dl,lic,page,query,pending}) => ({id,src,vid,kind,uri,url: src === 'jm' ? undefined : url,title,artist,cover,dur,added,placeholder,stream,dl,lic,page,query,pending})));
   store.set('colls', colls);
 }
 const saveFavs = () => store.set('favs', [...favs]);
@@ -711,9 +814,9 @@ function submitLink(){
   if (p.src === 'yt') { const t = addYtVideo(p.vid); saveLinks(); playFrom(ytIds(), t.id, 'YouTube'); toast('Vídeo adicionado'); return; }
   const t = addSpotify(p); saveLinks(); playFrom(spIds(), t.id, 'Spotify'); toast(`${SP_KIND[p.kind] || 'Link'} do Spotify adicionado`);
 }
-const HINT_DEFAULT = 'Vídeos e playlists do YouTube · músicas, álbuns e playlists do Spotify · MP3 do seu aparelho';
+const HINT_DEFAULT = 'Cole um link do YouTube ou do Spotify. Para trazer uma playlist inteira, use Colar lista.';
 function setHint(msg, cls){ const h = $('linkHint'); h.textContent = msg || HINT_DEFAULT; h.className = 'lb-hint' + (cls ? ' ' + cls : ''); }
-const ytIds = () => tracks.filter(t => t.src === 'yt').sort((a, b) => b.added - a.added).map(t => t.id);
+const ytIds = () => tracks.filter(t => t.src === 'yt' && !t.pending).sort((a, b) => b.added - a.added).map(t => t.id);
 const spIds = () => tracks.filter(t => t.src === 'sp').sort((a, b) => b.added - a.added).map(t => t.id);
 
 /* ===================== Busca: YouTube e músicas livres ===================== */
@@ -768,6 +871,22 @@ async function searchJm(q){
   return (j.results || []).filter(r => r.audio).map(r => norm({id:'jm-' + r.id, src:'jm', title:r.name, artist:r.artist_name, cover:r.image || r.album_image || null,
     stream:r.audio, url:r.audio, dl: r.audiodownload_allowed ? r.audiodownload : null, lic:r.license_ccurl || '', page:r.shareurl || '', dur:+r.duration || 0, added:0}));
 }
+async function resolvePending(t){
+  if (!cfg.yt) { toast('Coloque a chave do YouTube em Ajustes para tocar essa playlist.'); return false; }
+  try {
+    const r = await searchYt(t.query);
+    const m = r.find(x => x.dur >= 60 && x.dur <= 720) || r[0];
+    if (!m) { toast('Não achei “' + t.title + '” no YouTube.'); return false; }
+    Object.assign(t, {vid:m.vid, cover:m.cover, dur:t.dur || m.dur, pending:false});
+    saveLinks(); return true;
+  } catch(e) { toast(e.message || 'Não consegui buscar no YouTube.'); return false; }
+}
+function parseList(txt){
+  return txt.split(/\r?\n/).map(l => l.replace(/^\s*\d+[.)-]\s+/, '').replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 300).map(l => {
+    const p = l.split(/\s+[-–—]\s+|\t|;/), artist = p.length > 1 ? p[0].trim() : '', title = (p.length > 1 ? p.slice(1).join(' - ') : l).trim();
+    return {artist, title, query: (artist + ' ' + title).trim()};
+  });
+}
 async function doSearch(){
   const q = S.sq.trim(), src = S.ssrc, my = ++S.sseq;
   S.serr = null;
@@ -784,7 +903,7 @@ function renderSearch(){
   const jm = S.ssrc === 'jm', missing = !(jm ? cfg.jm : cfg.yt), l = S.sres;
   document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.ssrc));
   $('sq').placeholder = jm ? 'Músicas livres: nome ou artista' : 'Buscar no YouTube: música ou artista';
-  $('sCount').innerHTML = S.sbusy ? '<span class="spin"></span>Buscando…' : (l.length ? (jm && !S.sq ? 'Em alta esta semana · ' : '') + plural(l.length, 'resultado', 'resultados') : '');
+  $('sCount').innerHTML = S.sbusy ? '<span class="spin"></span>Buscando…' : (l.length ? (jm && !S.sq ? 'Em alta esta semana: ' : '') + plural(l.length, 'resultado', 'resultados') : '');
   renderRows($('sList'), l);
   let html = '';
   if (missing) html = `<strong>${jm ? 'Falta o Client ID do Jamendo' : 'Falta a chave da API do YouTube'}</strong>É grátis e leva uns 2 minutos para criar.<br><button class="btn pri sm" data-go="cfg">Abrir ajustes</button>`;
@@ -822,7 +941,7 @@ function removeOffline(t){
 /* ===================== Coleções ===================== */
 function collections(){
   const out = [];
-  colls.forEach(c => { const ids = c.trackIds.filter(byId); out.push({id:c.id, name:c.name, kind:'Playlist do YouTube', ids, cover:c.cover, sub:(c.author ? c.author + ' · ' : '') + plural(ids.length), removable:true}); });
+  colls.forEach(c => { const ids = c.trackIds.filter(byId); out.push({id:c.id, name:c.name, kind:c.kind || 'Playlist do YouTube', ids, cover:c.cover, sub:(c.author ? c.author + ' · ' : '') + plural(ids.length), removable:true}); });
   const fav = tracks.filter(t => favs.has(t.id)); if (fav.length) out.push({id:'favs', name:'Favoritas', kind:'Curtidas', ids:fav.map(t => t.id), cover:'favs', sub:plural(fav.length)});
   const yt = ytIds(); if (yt.length) out.push({id:'yt', name:'Do YouTube', kind:'YouTube', ids:yt, cover:(byId(yt[0]) || {}).cover, sub:plural(yt.length, 'vídeo', 'vídeos')});
   const sp = spIds(); if (sp.length) out.push({id:'sp', name:'Do Spotify', kind:'Spotify', ids:sp, cover:(sp.map(byId).find(t => t.cover) || {}).cover || 'sp', sub:plural(sp.length, 'link', 'links')});
@@ -845,7 +964,7 @@ function collInner(c){
   if (c.cover === 'favs') return `<span class="pat pfav"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-heart-f"/></svg></span>`;
   if (c.cover === 'files') return `<span class="pat pf" style="--h:30"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-file"/></svg></span>`;
   if (c.cover === 'sp' || !c.cover) return `<span class="pat p2"></span>`;
-  return `<img src="${esc(c.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
+  return `<img src="${esc(c.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`;
 }
 function srcLabel(t){ return t.src === 'yt' ? 'YouTube' : t.src === 'sp' ? 'Spotify' : t.src === 'jm' ? 'Livre' : (t.ext || 'Arquivo'); }
 
@@ -915,8 +1034,8 @@ function renderSide(){
   document.querySelectorAll('.snav button, .tabbar button').forEach(b => b.setAttribute('aria-current', b.dataset.go === S.view));
 }
 function renderView(){
-  $('vHome').hidden = S.view !== 'home'; $('vLib').hidden = S.view !== 'lib'; $('vColl').hidden = S.view !== 'coll'; $('vSearch').hidden = S.view !== 'search'; $('vCfg').hidden = S.view !== 'cfg';
-  if (S.view === 'home') renderHome(); else if (S.view === 'lib') renderLib(); else if (S.view === 'search') renderSearch(); else if (S.view === 'cfg') renderCfg(); else renderColl();
+  $('vHome').hidden = S.view !== 'home'; $('vLib').hidden = S.view !== 'lib'; $('vColl').hidden = S.view !== 'coll'; $('vSearch').hidden = S.view !== 'search'; $('vCfg').hidden = S.view !== 'cfg'; $('vImp').hidden = S.view !== 'imp';
+  if (S.view === 'home') renderHome(); else if (S.view === 'lib') renderLib(); else if (S.view === 'search') renderSearch(); else if (S.view === 'cfg') renderCfg(); else if (S.view === 'imp') { /* formulário estático */ } else renderColl();
   renderSide();
 }
 function setIcon(btn, name){ const u = btn.querySelector('use'); if (u) u.setAttribute('href', '#i-' + name); }
@@ -925,6 +1044,8 @@ function renderPlayer(){
   $('mini').hidden = !t;
   $('npCover').innerHTML = t ? artInner(t) : '<span class="pat p0"></span>';
   $('npTitle').textContent = t ? t.title : 'Soundffz';
+  document.title = t ? t.title + ' – Soundffz' : 'Soundffz';
+  document.body.classList.toggle('playing', !!S.playing);
   $('npArtist').textContent = t ? (t.src === 'sp' ? `${SP_KIND[t.kind] || 'Link'} · Spotify` : t.artist) : 'Escolha uma música para começar';
   $('npFrom').textContent = t ? S.ctxName : 'Soundffz';
   if (t) { $('miniCv').innerHTML = artInner(t); $('miniTitle').textContent = t.title; $('miniArtist').textContent = t.src === 'sp' ? 'Spotify' : t.artist; }
@@ -958,7 +1079,7 @@ let prevHash = '';
 function go(view, arg){
   if (view === 'add') { go('home'); setTimeout(() => { $('link').focus(); $('linkForm').scrollIntoView({block:'center', behavior:'smooth'}); }, 60); return; }
   if (view === 'back') { if (history.length > 1 && prevHash !== null) history.back(); else go('home'); return; }
-  const h = view === 'lib' ? '#biblioteca' : view === 'search' ? '#buscar' : view === 'cfg' ? '#ajustes' : view === 'coll' ? '#colecao/' + encodeURIComponent(arg) : '';
+  const h = view === 'lib' ? '#biblioteca' : view === 'search' ? '#buscar' : view === 'imp' ? '#importar' : view === 'cfg' ? '#ajustes' : view === 'coll' ? '#colecao/' + encodeURIComponent(arg) : '';
   if (location.hash !== h) { prevHash = location.hash; history.pushState(null, '', h || location.pathname + location.search); }
   route(true);
 }
@@ -966,6 +1087,7 @@ function route(scroll){
   const h = decodeURIComponent(location.hash.slice(1));
   if (h === 'biblioteca') S.view = 'lib';
   else if (h === 'buscar') S.view = 'search';
+  else if (h === 'importar') S.view = 'imp';
   else if (h === 'ajustes') S.view = 'cfg';
   else if (h.startsWith('colecao/')) { S.view = 'coll'; S.collId = h.slice(8); }
   else S.view = 'home';
@@ -1016,7 +1138,7 @@ window.onYouTubeIframeAPIReady = () => {
       onStateChange: e => {
         if (S.engine !== 'yt') return;
         const st = e.data, t = byId(S.current);
-        if (st === 1) { S.playing = true; S.loading = false;
+        if (st === 1) { S.playing = true; S.loading = false; S.errs = 0;
           try { const d = yt.getVideoData(); if (t && d && d.title && t.placeholder) { t.title = d.title; t.artist = d.author || t.artist; t.placeholder = false; saveLinks(); } } catch(err){} }
         else if (st === 2) S.playing = false;
         else if (st === 3) S.loading = true;
@@ -1088,6 +1210,12 @@ async function load(id){
     setMediaSession(t);
   } else if (S.engine === 'yt') {
     if (isMobile()) openNP();
+    if (t.pending) {
+      const found = await resolvePending(t);
+      if (S.current !== id) return;
+      if (!found) { S.loading = false; renderAll(); if (++S.errs < Math.max(1, S.queue.length)) setTimeout(() => { if (S.current === id) next(true); }, 1200); return; }
+      renderAll();
+    }
     const ok = await withTimeout(ytReadyP, 15000).catch(() => null);
     if (S.current !== id) return;
     if (!ok) { S.loading = false; renderAll(); toast('O YouTube não carregou. Confira a internet e se o app está num site (https).'); return; }
@@ -1217,6 +1345,17 @@ document.addEventListener('click', e => {
   }
 });
 $('linkForm').addEventListener('submit', e => { e.preventDefault(); submitLink(); });
+$('impForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const items = parseList($('impText').value);
+  if (!items.length) { toast('Cole pelo menos uma música.'); return; }
+  const cid = 'pl-' + Date.now().toString(36), now = Date.now();
+  const c = {id:cid, name: $('impName').value.trim() || 'Minha playlist', kind:'Playlist', trackIds:[], cover:null, added:now};
+  items.forEach((it, i) => { const id = 'q-' + cid + '-' + i; tracks.push({id, src:'yt', pending:true, query:it.query, vid:'', title:it.title, artist:it.artist || 'YouTube', cover:null, dur:0, added:now}); c.trackIds.push(id); });
+  colls.unshift(c); saveLinks(); $('impText').value = ''; $('impName').value = '';
+  toast(items.length === 1 ? '1 música na playlist' : items.length + ' músicas na playlist');
+  go('coll', cid);
+});
 $('sForm').addEventListener('submit', e => { e.preventDefault(); S.sq = $('sq').value.trim(); $('sq').blur(); doSearch(); });
 document.querySelectorAll('#seg button').forEach(b => b.onclick = () => { S.ssrc = b.dataset.s; store.set('ssrc', S.ssrc); S.sres = []; S.serr = null; S.sseq++; S.sbusy = false; if (S.sq || (S.ssrc === 'jm' && cfg.jm)) doSearch(); else renderSearch(); });
 $('cfgForm').addEventListener('submit', e => {

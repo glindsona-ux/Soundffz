@@ -7,6 +7,9 @@ O que o app faz
   com o botão de seta para baixo e ouvir SEM internet.
 - Arquivos: MP3/M4A do aparelho ficam salvos no navegador e tocam offline.
 - Links: cole um link do YouTube (vídeo ou playlist) ou do Spotify na tela Início.
+- Colar lista: cole os nomes das músicas (uma por linha, "Artista - Música") e o app cria uma
+  playlist. Cada música é procurada no YouTube só na hora de tocar, para não gastar a cota.
+  A API do Spotify não libera ler playlists de outras pessoas, por isso o caminho é por texto.
 
 PRIMEIRO USO: criar as chaves (grátis) e colar em Ajustes
 1) YouTube: https://console.cloud.google.com
