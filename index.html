@@ -1150,6 +1150,7 @@ window.onYouTubeIframeAPIReady = () => {
         if (S.engine !== 'yt') return;
         const c = e.data;
         S.loading = false; S.playing = false; renderAll();
+        if (c === 153) { toast('O YouTube só toca quando o app é aberto por um endereço https, como o seu GitHub Pages. Abra por lá.'); return; }
         toast(c === 101 || c === 150 ? 'O dono desse vídeo não deixa tocar fora do YouTube. Pulando…' : 'Esse vídeo não está disponível. Pulando…');
         setTimeout(() => { if (S.engine === 'yt') next(true); }, 1600);
       }
