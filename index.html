@@ -383,6 +383,8 @@ ol.list li.on::before{width:2px;background:var(--accent)}
 .field textarea{width:100%;min-height:220px;padding:12px 14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:15px;line-height:1.5;outline:none;resize:vertical}
 .field textarea:focus{border-color:var(--accent)}
 
+ol.list li.bad .rm{opacity:.45}
+
 /* barra de progresso = o fio */
 input[type=range]::-webkit-slider-runnable-track{height:2px;border-radius:0;background:linear-gradient(to right,var(--accent) var(--p),var(--line) var(--p))}
 input[type=range]::-moz-range-track{height:2px;border-radius:0;background:linear-gradient(to right,var(--accent) var(--p),var(--line) var(--p))}
@@ -849,13 +851,23 @@ const ytApi = (path, params) => {
     return new Error('O YouTube recusou a busca (' + (why || r.status) + ').');
   });
 };
+const REGIAO = ((navigator.language || 'pt-BR').split('-')[1] || 'BR').toUpperCase();
+function tocavel(v){
+  if (!v) return true;
+  const st = v.status || {}, cd = v.contentDetails || {}, rr = cd.regionRestriction || {};
+  if (st.embeddable === false || (st.privacyStatus && st.privacyStatus !== 'public')) return false;
+  if (rr.blocked && rr.blocked.includes(REGIAO)) return false;
+  if (rr.allowed && !rr.allowed.includes(REGIAO)) return false;
+  if (cd.contentRating && cd.contentRating.ytRating === 'ytAgeRestricted') return false;
+  return true;
+}
 async function searchYt(q){
-  const r = await ytApi('search', {part:'snippet', type:'video', videoCategoryId:'10', videoEmbeddable:'true', maxResults:'25', q});
+  const r = await ytApi('search', {part:'snippet', type:'video', videoCategoryId:'10', videoEmbeddable:'true', videoSyndicated:'true', regionCode:REGIAO, maxResults:'25', q});
   const items = (r.items || []).filter(i => i.id && i.id.videoId);
   if (!items.length) return [];
   const det = {};
   try { const d = await ytApi('videos', {part:'contentDetails,status', id: items.map(i => i.id.videoId).join(',')}); (d.items || []).forEach(v => det[v.id] = v); } catch(e){}
-  return items.filter(i => !det[i.id.videoId] || !det[i.id.videoId].status || det[i.id.videoId].status.embeddable !== false).map(i => {
+  return items.filter(i => tocavel(det[i.id.videoId])).map(i => {
     const vid = i.id.videoId, sn = i.snippet || {}, d = det[vid];
     return norm({id:'yt-' + vid, src:'yt', vid, title: unesc(sn.title || 'Vídeo do YouTube'), artist: unesc(sn.channelTitle || 'YouTube').replace(/\s*-\s*Topic$/i, ''),
       cover:`https://i.ytimg.com/vi/${vid}/hqdefault.jpg`, dur: d && d.contentDetails ? isoSec(d.contentDetails.duration) : 0, added:0});
@@ -974,8 +986,8 @@ function rowHTML(t, i){
   const on = t.id === S.current, lib = isLib(t);
   const idx = on ? (S.loading ? '<span class="spin" aria-label="Carregando"></span>' : `<span class="eq${S.playing ? '' : ' paused'}"><i></i><i></i><i></i></span>`) : i + 1;
   const sub = t.src === 'sp' ? (SP_KIND[t.kind] || 'Link') : t.artist;
-  const offTag = t.offline ? '<span class="src off">Offline</span>' : '';
-  return `<li class="${on ? 'on' : ''}" data-id="${esc(t.id)}">
+  const offTag = (t.offline ? '<span class="src off">Offline</span>' : '') + (t.bad ? '<span class="src">Não toca aqui</span>' : '');
+  return `<li class="${on ? 'on' : ''}${t.bad ? ' bad' : ''}" data-id="${esc(t.id)}">
     <button class="rm" data-act="play" aria-label="Tocar ${esc(t.title)}"><span class="idx">${idx}</span><span class="cv sm">${artInner(t)}</span>
       <span class="meta"><b>${esc(t.title)}</b><small><span class="src">${esc(srcLabel(t))}</span>${offTag}${esc(sub)}</small></span></button>
     ${lib ? '' : `<button class="ib" data-act="add" aria-label="Adicionar à biblioteca">${ICON('plus')}</button>`}
@@ -1148,11 +1160,13 @@ window.onYouTubeIframeAPIReady = () => {
       },
       onError: e => {
         if (S.engine !== 'yt') return;
-        const c = e.data;
+        const c = e.data, bt = byId(S.current);
+        if (bt) bt.bad = true;
         S.loading = false; S.playing = false; renderAll();
         if (c === 153) { toast('O YouTube só toca quando o app é aberto por um endereço https, como o seu GitHub Pages. Abra por lá.'); return; }
-        toast(c === 101 || c === 150 ? 'O dono desse vídeo não deixa tocar fora do YouTube. Pulando…' : 'Esse vídeo não está disponível. Pulando…');
-        setTimeout(() => { if (S.engine === 'yt') next(true); }, 1600);
+        if (++S.errs >= Math.max(1, S.queue.length)) { toast('Nenhuma música dessa lista pôde tocar aqui. Tente outra busca.'); return; }
+        toast(c === 101 || c === 150 ? 'O dono desse vídeo não deixa tocar fora do YouTube. Pulando…' : 'Esse vídeo tem restrição e não toca aqui. Pulando…');
+        setTimeout(() => { if (S.engine === 'yt') next(true); }, 900);
       }
     }});
 };
@@ -1251,6 +1265,7 @@ function next(auto){
   else if (S.qi + 1 < S.queue.length) S.qi++;
   else if (S.repeat === 1 || !auto) S.qi = 0;
   else { stopOthers('none'); S.playing = false; renderAll(); return; }
+  for (let g = 0; g < S.queue.length && S.queue.length > 1 && (byId(S.queue[S.qi]) || {}).bad; g++) S.qi = (S.qi + 1) % S.queue.length;
   load(S.queue[S.qi]);
 }
 function prev(){
