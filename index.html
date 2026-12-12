@@ -6,8 +6,13 @@
 <title>Soundffz</title>
 <meta name="description" content="Soundffz: seu app de música. Busque no YouTube e no Audius, ouça rádios ao vivo e toque seus arquivos.">
 <meta name="theme-color" content="#000000">
+<meta property="og:title" content="Soundffz">
+<meta property="og:description" content="Ouça suas músicas favoritas, crie playlists e viva a melhor experiência com o Soundffz!">
+<meta property="og:image" content="banner-og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preload" as="image" href="banner.webp">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -400,6 +405,22 @@ input[type=range]::-moz-range-thumb{width:3px;height:16px;border-radius:0;backgr
 .mini{left:0;right:0;border-radius:0;background:var(--bg);box-shadow:none;border-top:1px solid var(--line)}
 .mini-bar{left:0;right:0;top:0;bottom:auto;height:2px;border-radius:0}
 .tabbar button[aria-current="true"]::after{top:-6px;left:18%;right:18%;width:auto;height:2px;border-radius:0}
+
+/* ============ Marca oficial: Sound (branco) + ffz (azul) ============ */
+:root{--brand:#2F80FF}
+:root[data-theme="light"],:root:not([data-theme="dark"]){--brand:#1F6FEB}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--brand:#2F80FF}}
+:root[data-theme="dark"]{--brand:#2F80FF}
+.logo,.np-brand{text-transform:none;font-weight:900;letter-spacing:-.045em}
+.logo b,.np-brand b{color:var(--brand);-webkit-text-stroke:0;font-weight:900;letter-spacing:inherit}
+.logo .mk{width:36px;height:36px;border-radius:0;background:none;color:var(--fg)}
+.logo .mk i{display:block;width:100%;height:100%;background:currentColor;-webkit-mask:url(logo-mark.png) center/contain no-repeat;mask:url(logo-mark.png) center/contain no-repeat}
+.np-brand{font-size:18px}
+.ban{display:block;margin:6px 0 0;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.ban img{width:100%;height:auto}
+.ban:hover{opacity:.94}
+.hero{padding-block:8px 8px}
+.sigline{margin-top:18px}
 </style>
 </head>
 <body>
@@ -433,7 +454,7 @@ input[type=range]::-moz-range-thumb{width:3px;height:16px;border-radius:0;backgr
 
 <div class="app">
   <aside class="side" aria-label="Menu">
-    <a class="logo" href="#" data-go="home"><span class="mk"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wave"/></svg></span><span>Sound<b>ffz</b></span></a>
+    <a class="logo" href="#" data-go="home"><span class="mk" aria-hidden="true"><i></i></span><span>Sound<b>ffz</b></span></a>
     <nav class="snav">
       <button data-go="home" aria-current="true"><svg class="i"><use href="#i-home"/></svg>Início</button>
       <button data-go="search"><svg class="i"><use href="#i-search"/></svg>Buscar</button>
@@ -451,7 +472,7 @@ input[type=range]::-moz-range-thumb{width:3px;height:16px;border-radius:0;backgr
 
   <main id="main">
     <header class="mtop">
-      <a class="logo" href="#" data-go="home"><span class="mk"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-wave"/></svg></span><span>Sound<b>ffz</b></span></a>
+      <a class="logo" href="#" data-go="home"><span class="mk" aria-hidden="true"><i></i></span><span>Sound<b>ffz</b></span></a>
       <div class="tools">
         <button class="ib" id="installBtnM" hidden aria-label="Instalar o app"><svg class="i"><use href="#i-dl"/></svg></button>
         <button class="ib" data-go="cfg" aria-label="Ajustes"><svg class="i"><use href="#i-set"/></svg></button>
@@ -463,7 +484,7 @@ input[type=range]::-moz-range-thumb{width:3px;height:16px;border-radius:0;backgr
     <!-- Início -->
     <section id="vHome">
       <div class="hero">
-        <div class="wm" role="img" aria-label="Soundffz">sound<b>ffz</b></div>
+        <a class="ban" href="https://discord.gg/soundffz" target="_blank" rel="noopener" aria-label="Soundffz: entrar no Discord"><img src="banner.webp" width="1600" height="534" alt="Soundffz: ouça suas músicas favoritas, crie playlists e viva a melhor experiência" fetchpriority="high"></a>
         <div class="sigline" aria-hidden="true"><i></i></div>
         <h1 class="greet" id="greet">Boa noite<span class="dot">.</span></h1>
         <p class="date" id="date"></p>
@@ -611,7 +632,7 @@ input[type=range]::-moz-range-thumb{width:3px;height:16px;border-radius:0;backgr
         <a class="ext" id="npExt" target="_blank" rel="noopener" hidden><svg class="i"><use href="#i-ext"/></svg><span></span></a>
       </div>
       <p class="np-note" id="npNote" hidden></p>
-      <div class="np-brand" aria-hidden="true">sound<b>ffz</b></div>
+      <div class="np-brand" aria-hidden="true">Sound<b>ffz</b></div>
     </div>
   </aside>
 </div>

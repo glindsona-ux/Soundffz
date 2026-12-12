@@ -2,25 +2,15 @@ SOUNDFFZ
 ========
 
 O que o app faz
-- Buscar: procura músicas no YouTube (toca inteira pelo player oficial, precisa de internet)
-  e em "Músicas livres" (Jamendo, Creative Commons): faixas inteiras que você pode baixar
-  com o botão de seta para baixo e ouvir SEM internet.
+- Buscar: YouTube (toca inteira pelo player oficial), Audius (músicas de artistas independentes),
+  Rádios ao vivo e Mixcloud (sets de DJ).
+- Links: cole na tela Início um link do YouTube, Spotify, SoundCloud ou Mixcloud.
 - Arquivos: MP3/M4A do aparelho ficam salvos no navegador e tocam offline.
-- Links: cole um link do YouTube (vídeo ou playlist) ou do Spotify na tela Início.
-- Colar lista: cole os nomes das músicas (uma por linha, "Artista - Música") e o app cria uma
-  playlist. Cada música é procurada no YouTube só na hora de tocar, para não gastar a cota.
-  A API do Spotify não libera ler playlists de outras pessoas, por isso o caminho é por texto.
+- Colar lista: cole os nomes das músicas (uma por linha, "Artista - Música") e o app cria uma playlist.
+  Cada música é procurada no YouTube só na hora de tocar, para não gastar a cota.
 
-PRIMEIRO USO: criar as chaves (grátis) e colar em Ajustes
-1) YouTube: https://console.cloud.google.com
-   - Crie um projeto > APIs e serviços > Biblioteca > "YouTube Data API v3" > Ativar
-   - Credenciais > Criar credenciais > Chave de API
-   - Recomendado: em "Restrições de aplicativo" escolha "Sites" e coloque o endereço do seu app.
-   - Cota grátis: 10.000 unidades por dia = cerca de 100 buscas por dia.
-2) Jamendo: https://devportal.jamendo.com
-   - Crie uma conta e um aplicativo, copie o "Client ID".
-   - Atenção: o uso gratuito da API é para apps NÃO comerciais. Se for vender o app, fale
-     com o Jamendo sobre licença comercial.
+Chave do YouTube: fica no topo do script do index.html (YT_KEY), compartilhada por todos os usuários.
+No Google Cloud, restrinja a chave ao endereço do seu site e só à "YouTube Data API v3".
 
 COLOCAR NO AR (precisa de https para a busca e o YouTube funcionarem)
 - Netlify: arraste a pasta inteira em https://app.netlify.com/drop
@@ -35,10 +25,12 @@ LIMITES (regras das plataformas)
 - Áudio do YouTube não pode ser baixado: ele toca online e a tela precisa ficar ligada no celular.
 - Alguns vídeos bloqueiam tocar fora do YouTube; o app pula esses.
 - Spotify sem login toca só prévia de 30 segundos.
-- Download offline: só faixas que o artista liberou no Jamendo (aparece o botão de download).
 
 ARQUIVOS
 index.html            o app
 manifest.webmanifest  deixa instalar como app
 sw.js                 abre mais rápido e funciona sem internet (biblioteca baixada)
-icon-*.png            ícones
+icon-*.png            ícones do app (logo)
+logo-mark.png         logo usado dentro do app
+banner.webp           banner da tela Início
+banner-og.jpg         banner para compartilhar o link
