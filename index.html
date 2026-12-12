@@ -495,6 +495,7 @@ input[type=range]::-moz-range-thumb{width:3px;height:16px;border-radius:0;backgr
         <button data-f="yt" aria-pressed="false">YouTube</button>
         <button data-f="sp" aria-pressed="false">Spotify</button>
         <button data-f="file" aria-pressed="false">Arquivos</button>
+        <button data-f="au" aria-pressed="false">Audius</button>
         <button data-f="jm" aria-pressed="false">Músicas livres</button>
         <button data-f="off" aria-pressed="false">Offline</button>
       </div>
@@ -509,6 +510,7 @@ input[type=range]::-moz-range-thumb{width:3px;height:16px;border-radius:0;backgr
       <form class="search" id="sForm" role="search" autocomplete="off"><svg class="i"><use href="#i-search"/></svg><input id="sq" type="search" enterkeyhint="search" placeholder="Música ou artista" autocomplete="off"></form>
       <div class="seg" id="seg">
         <button data-s="yt" aria-pressed="true">YouTube</button>
+        <button data-s="au" aria-pressed="false">Audius</button>
         <button data-s="jm" aria-pressed="false">Músicas livres (offline)</button>
       </div>
       <div class="count" id="sCount"></div>
@@ -538,24 +540,20 @@ input[type=range]::-moz-range-thumb{width:3px;height:16px;border-radius:0;backgr
       <div class="phead"><h1 class="big">Ajustes<span class="dot">.</span></h1></div>
       <form class="cfg" id="cfgForm" autocomplete="off">
         <div class="field">
-          <label for="kYt">Chave da API do YouTube</label>
-          <input id="kYt" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…">
-          <p>Grátis. Crie em <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a>: ative a “YouTube Data API v3” e gere uma chave em Credenciais. Dá cerca de 100 buscas por dia. Dica: restrinja a chave ao endereço do seu app.</p>
-        </div>
-        <div class="field">
           <label for="kJm">Client ID do Jamendo</label>
           <input id="kJm" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="a1b2c3d4">
-          <p>Grátis. Crie um app em <a href="https://devportal.jamendo.com" target="_blank" rel="noopener">devportal.jamendo.com</a> e copie o Client ID. Dá músicas inteiras e liberadas para baixar.</p>
+          <p>Opcional. Grátis. Crie um app em <a href="https://devportal.jamendo.com" target="_blank" rel="noopener">devportal.jamendo.com</a> e copie o Client ID. Dá músicas inteiras e liberadas para baixar.</p>
         </div>
         <div><button class="btn pri" type="submit">Salvar</button></div>
       </form>
       <div class="how">
         <b>Como funciona</b>
         <ul>
-          <li><b>YouTube:</b> busca e toca a música inteira pelo player oficial. Precisa de internet. O YouTube não permite baixar o áudio.</li>
+          <li><b>YouTube:</b> busca e toca a música inteira pelo player oficial. Precisa de internet e a tela precisa ficar ligada. O YouTube não permite baixar o áudio. A busca é compartilhada entre todo mundo e tem um limite por dia.</li>
+          <li><b>Audius:</b> músicas inteiras de artistas independentes, grátis e sem limite de busca. Toca em segundo plano.</li>
           <li><b>Músicas livres:</b> faixas inteiras de artistas independentes (Creative Commons). Toque em ⬇ para salvar no aparelho e ouvir sem internet.</li>
           <li><b>Seus arquivos:</b> MP3 do aparelho também ficam salvos e tocam offline.</li>
-          <li>As chaves ficam só neste navegador.</li>
+          <li>O Client ID do Jamendo, se você colocar, fica só neste navegador.</li>
         </ul>
       </div>
     </section>
@@ -572,6 +570,7 @@ input[type=range]::-moz-range-thumb{width:3px;height:16px;border-radius:0;backgr
           <div class="acts">
             <button class="btn pri" id="cPlay"><svg class="i"><use href="#i-play"/></svg>Tocar</button>
             <button class="btn gho" id="cShuf"><svg class="i"><use href="#i-shuffle"/></svg>Aleatório</button>
+            <button class="btn gho" id="cShare"><svg class="i"><use href="#i-ext"/></svg><span>Compartilhar</span></button>
             <button class="btn gho" id="cDel" hidden><svg class="i"><use href="#i-x"/></svg><span>Remover playlist</span></button>
           </div>
         </div>
@@ -644,6 +643,11 @@ input[type=range]::-moz-range-thumb{width:3px;height:16px;border-radius:0;backgr
 <script>
 (() => {
 'use strict';
+/* Chave pública do YouTube: todo mundo que abrir o app usa esta chave (a cota diária é compartilhada).
+   No Google Cloud, restrinja a chave ao endereço do seu site e só à "YouTube Data API v3". */
+const YT_KEY = 'AIzaSyDlm-JCxA40Ls9P2ccd6iw3iM6fn0bcQJQ';
+const JM_ID = '';   // opcional: Client ID do Jamendo. Se preencher aqui, some do Ajustes.
+const AUDIUS_API = 'https://api.audius.co/v1', AUDIUS_APP = 'Soundffz';
 const $ = id => document.getElementById(id);
 const audio = $('audio'), audioR = new Audio(); audioR.preload = 'auto';
 let A = audio; // elemento de áudio ativo (audio = arquivo local · audioR = stream remoto)
@@ -659,7 +663,8 @@ const isMobile = () => matchMedia('(max-width:1023px)').matches;
 /* ===================== Estado ===================== */
 const tracks = [];
 const seen = new Map();                        // resultados de busca que ainda não estão na biblioteca
-const cfg = store.get('cfg', {yt:'', jm:''});  // chaves das APIs (ficam só neste navegador)
+const cfg = store.get('cfg', {yt:'', jm:''});  // Client ID do Jamendo (fica só neste navegador)
+cfg.yt = YT_KEY; if (JM_ID) cfg.jm = JM_ID;
 let colls = store.get('colls', []);           // playlists do YouTube importadas
 const favs = new Set(store.get('favs', []));
 const S = {
@@ -667,16 +672,16 @@ const S = {
   queue:[], qi:-1, ctxName:'Soundffz', current:null, engine:null,
   playing:false, loading:false, pos:0, dur:0,
   shuffle: store.get('shuffle', false), repeat: store.get('repeat', 0), vol: store.get('vol', 80),
-  ssrc: store.get('ssrc', (cfg.yt || !cfg.jm) ? 'yt' : 'jm'), sq:'', sres:[], sbusy:false, serr:null, sseq:0, errs:0,
+  ssrc: store.get('ssrc', 'yt'), sq:'', sres:[], sbusy:false, serr:null, sseq:0, errs:0,
 };
 const byId = id => tracks.find(t => t.id === id) || seen.get(id);
 const initial = t => ((t.title || '').trim()[0] || '♪').toUpperCase();
 const hashHue = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h) % 360; };
 const SP_KIND = {track:'Música', playlist:'Playlist', album:'Álbum', artist:'Artista', episode:'Episódio', show:'Podcast'};
 
-(store.get('links', []) || []).forEach(t => { if (t && t.id && !byId(t.id)) { if (t.src === 'jm') t.url = t.stream; tracks.push(t); } });
+(store.get('links', []) || []).forEach(t => { if (t && t.id && !byId(t.id)) { if (t.src === 'jm' || t.src === 'au') t.url = t.stream; tracks.push(t); } });
 function saveLinks(){
-  store.set('links', tracks.filter(t => t.src === 'yt' || t.src === 'sp' || t.src === 'jm').map(({id,src,vid,kind,uri,url,title,artist,cover,dur,added,placeholder,stream,dl,lic,page,query,pending}) => ({id,src,vid,kind,uri,url: src === 'jm' ? undefined : url,title,artist,cover,dur,added,placeholder,stream,dl,lic,page,query,pending})));
+  store.set('links', tracks.filter(t => t.src === 'yt' || t.src === 'sp' || t.src === 'jm' || t.src === 'au').map(({id,src,vid,kind,uri,url,title,artist,cover,dur,added,placeholder,stream,dl,lic,page,query,pending}) => ({id,src,vid,kind,uri,url: src === 'jm' ? undefined : url,title,artist,cover,dur,added,placeholder,stream,dl,lic,page,query,pending})));
   store.set('colls', colls);
 }
 const saveFavs = () => store.set('favs', [...favs]);
@@ -844,10 +849,10 @@ const ytApi = (path, params) => {
   Object.entries({...params, key: cfg.yt}).forEach(([k, v]) => u.searchParams.set(k, v));
   return apiJSON(u, (r, j) => {
     const e = j.error || {}, why = (e.errors && e.errors[0] && e.errors[0].reason) || '', txt = why + ' ' + (e.message || '');
-    if (/quota|dailyLimit/i.test(txt)) return new Error('A cota diária da API do YouTube acabou (cerca de 100 buscas por dia). Tente amanhã ou use outra chave.');
-    if (/API key not valid|keyInvalid/i.test(txt)) return new Error('A chave do YouTube não é válida. Confira em Ajustes.');
+    if (/quota|dailyLimit/i.test(txt)) return new Error('A cota de buscas do YouTube de hoje acabou (é compartilhada). Use a aba Audius enquanto isso ou tente amanhã.');
+    if (/API key not valid|keyInvalid/i.test(txt)) return new Error('A chave do YouTube do app não está valendo. Avise quem fez o app.');
     if (/accessNotConfigured|has not been used|is disabled/i.test(txt)) return new Error('Ative a “YouTube Data API v3” no projeto onde você criou a chave.');
-    if (/referer|ipRefererBlocked/i.test(txt)) return new Error('Essa chave está restrita a outro site. Libere o endereço deste app nas Credenciais do Google Cloud.');
+    if (/referer|ipRefererBlocked/i.test(txt)) return new Error('A chave do YouTube está restrita a outro site. Quem fez o app precisa liberar este endereço no Google Cloud.');
     return new Error('O YouTube recusou a busca (' + (why || r.status) + ').');
   });
 };
@@ -861,7 +866,19 @@ function tocavel(v){
   if (cd.contentRating && cd.contentRating.ytRating === 'ytAgeRestricted') return false;
   return true;
 }
+const YC_TTL = 6 * 3600e3;
+function ycGet(q){ const c = (store.get('ycache', {}) || {})[q.toLowerCase()]; return c && Date.now() - c.t < YC_TTL ? c.r : null; }
+function ycSet(q, list){
+  const c = store.get('ycache', {}) || {};
+  c[q.toLowerCase()] = {t: Date.now(), r: list.map(({id,src,vid,title,artist,cover,dur}) => ({id,src,vid,title,artist,cover,dur,added:0}))};
+  const ks = Object.keys(c); if (ks.length > 40) ks.sort((a, b) => c[a].t - c[b].t).slice(0, ks.length - 40).forEach(k => delete c[k]);
+  store.set('ycache', c);
+}
 async function searchYt(q){
+  const hit = ycGet(q); if (hit) return hit.map(x => norm({...x}));
+  const res = await searchYtLive(q); if (res.length) ycSet(q, res); return res;
+}
+async function searchYtLive(q){
   const r = await ytApi('search', {part:'snippet', type:'video', videoCategoryId:'10', videoEmbeddable:'true', videoSyndicated:'true', regionCode:REGIAO, maxResults:'25', q});
   const items = (r.items || []).filter(i => i.id && i.id.videoId);
   if (!items.length) return [];
@@ -883,6 +900,19 @@ async function searchJm(q){
   return (j.results || []).filter(r => r.audio).map(r => norm({id:'jm-' + r.id, src:'jm', title:r.name, artist:r.artist_name, cover:r.image || r.album_image || null,
     stream:r.audio, url:r.audio, dl: r.audiodownload_allowed ? r.audiodownload : null, lic:r.license_ccurl || '', page:r.shareurl || '', dur:+r.duration || 0, added:0}));
 }
+const auStream = id => `${AUDIUS_API}/tracks/${id}/stream?app_name=${AUDIUS_APP}`;
+function auTrack(r){
+  const a = r.artwork || {}, u = r.user || {};
+  return {id:'au-' + r.id, src:'au', title: r.title || 'Faixa do Audius', artist: u.name || u.handle || 'Audius', cover: a['480x480'] || a['150x150'] || a['1000x1000'] || null,
+    stream: auStream(r.id), url: auStream(r.id), page: r.permalink ? 'https://audius.co' + r.permalink : '', dur: +r.duration || 0, added:0};
+}
+async function searchAu(q){
+  const u = new URL(AUDIUS_API + (q ? '/tracks/search' : '/tracks/trending'));
+  if (q) u.searchParams.set('query', q); else u.searchParams.set('time', 'week');
+  u.searchParams.set('limit', '30'); u.searchParams.set('app_name', AUDIUS_APP);
+  const j = await apiJSON(u, r => new Error('O Audius recusou a busca (' + r.status + '). Tente de novo daqui a pouco.'));
+  return (j.data || []).filter(r => r && r.id && r.is_streamable !== false).map(r => norm(auTrack(r)));
+}
 async function resolvePending(t){
   if (!cfg.yt) { toast('Coloque a chave do YouTube em Ajustes para tocar essa playlist.'); return false; }
   try {
@@ -902,29 +932,29 @@ function parseList(txt){
 async function doSearch(){
   const q = S.sq.trim(), src = S.ssrc, my = ++S.sseq;
   S.serr = null;
-  if (!(src === 'yt' ? cfg.yt : cfg.jm) || (src === 'yt' && !q)) { S.sres = []; S.sbusy = false; renderSearch(); return; }
+  if (!(src === 'yt' ? cfg.yt : src === 'au' ? true : cfg.jm) || (src === 'yt' && !q)) { S.sres = []; S.sbusy = false; renderSearch(); return; }
   const key = src + '|' + q;
   if (scache.has(key)) { S.sres = scache.get(key); S.sbusy = false; renderSearch(); return; }
   S.sbusy = true; S.sres = []; renderSearch();
-  try { const res = await (src === 'yt' ? searchYt(q) : searchJm(q)); scache.set(key, res); if (my === S.sseq) S.sres = res; }
+  try { const res = await (src === 'yt' ? searchYt(q) : src === 'au' ? searchAu(q) : searchJm(q)); scache.set(key, res); if (my === S.sseq) S.sres = res; }
   catch(e){ if (my === S.sseq) S.serr = e.message || 'Não deu certo.'; }
   if (my === S.sseq) { S.sbusy = false; renderSearch(); }
 }
-function ensureSearch(){ if (S.ssrc === 'jm' && cfg.jm && !S.sres.length && !S.sbusy && !S.sq && !S.serr) doSearch(); }
+function ensureSearch(){ if (((S.ssrc === 'jm' && cfg.jm) || S.ssrc === 'au') && !S.sres.length && !S.sbusy && !S.sq && !S.serr) doSearch(); }
 function renderSearch(){
-  const jm = S.ssrc === 'jm', missing = !(jm ? cfg.jm : cfg.yt), l = S.sres;
+  const jm = S.ssrc === 'jm', au = S.ssrc === 'au', missing = jm && !cfg.jm, l = S.sres;
   document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.ssrc));
-  $('sq').placeholder = jm ? 'Músicas livres: nome ou artista' : 'Buscar no YouTube: música ou artista';
-  $('sCount').innerHTML = S.sbusy ? '<span class="spin"></span>Buscando…' : (l.length ? (jm && !S.sq ? 'Em alta esta semana: ' : '') + plural(l.length, 'resultado', 'resultados') : '');
+  $('sq').placeholder = jm ? 'Músicas livres: nome ou artista' : au ? 'Audius: música ou artista' : 'Buscar no YouTube: música ou artista';
+  $('sCount').innerHTML = S.sbusy ? '<span class="spin"></span>Buscando…' : (l.length ? ((jm || au) && !S.sq ? 'Em alta esta semana: ' : '') + plural(l.length, 'resultado', 'resultados') : '');
   renderRows($('sList'), l);
   let html = '';
-  if (missing) html = `<strong>${jm ? 'Falta o Client ID do Jamendo' : 'Falta a chave da API do YouTube'}</strong>É grátis e leva uns 2 minutos para criar.<br><button class="btn pri sm" data-go="cfg">Abrir ajustes</button>`;
+  if (missing) html = `<strong>Falta o Client ID do Jamendo</strong>É grátis e leva uns 2 minutos para criar.<br><button class="btn pri sm" data-go="cfg">Abrir ajustes</button>`;
   else if (S.serr) html = `<strong>Não deu certo</strong>${esc(S.serr)}`;
   else if (!S.sbusy && !l.length) html = S.sq ? `<strong>Nada encontrado</strong>Nenhum resultado para “${esc(S.sq)}”.` : '<strong>Busque uma música</strong>Digite o nome da música ou do artista e aperte Enter.';
   $('sEmpty').hidden = !html; $('sEmpty').innerHTML = html;
 }
 function renderCfg(){
-  if (document.activeElement !== $('kYt')) $('kYt').value = cfg.yt || '';
+  $('cfgForm').hidden = !!JM_ID;
   if (document.activeElement !== $('kJm')) $('kJm').value = cfg.jm || '';
 }
 
@@ -959,6 +989,7 @@ function collections(){
   const sp = spIds(); if (sp.length) out.push({id:'sp', name:'Do Spotify', kind:'Spotify', ids:sp, cover:(sp.map(byId).find(t => t.cover) || {}).cover || 'sp', sub:plural(sp.length, 'link', 'links')});
   const off = tracks.filter(t => t.offline).sort((a, b) => b.added - a.added); if (off.length) out.push({id:'off', name:'Baixadas', kind:'Offline', ids:off.map(t => t.id), cover:'off', sub:plural(off.length)});
   const jm = tracks.filter(t => t.src === 'jm').sort((a, b) => b.added - a.added); if (jm.length) out.push({id:'jm', name:'Músicas livres', kind:'Creative Commons', ids:jm.map(t => t.id), cover:(jm.find(t => t.cover) || {}).cover || 'off', sub:plural(jm.length)});
+  const au = tracks.filter(t => t.src === 'au').sort((a, b) => b.added - a.added); if (au.length) out.push({id:'au', name:'Do Audius', kind:'Audius', ids:au.map(t => t.id), cover:(au.find(t => t.cover) || {}).cover || 'off', sub:plural(au.length)});
   const fl = tracks.filter(t => t.src === 'file').sort((a, b) => b.added - a.added); if (fl.length) out.push({id:'files', name:'Seus arquivos', kind:'Do aparelho', ids:fl.map(t => t.id), cover:'files', sub:plural(fl.length)});
   return out;
 }
@@ -978,7 +1009,7 @@ function collInner(c){
   if (c.cover === 'sp' || !c.cover) return `<span class="pat p2"></span>`;
   return `<img src="${esc(c.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`;
 }
-function srcLabel(t){ return t.src === 'yt' ? 'YouTube' : t.src === 'sp' ? 'Spotify' : t.src === 'jm' ? 'Livre' : (t.ext || 'Arquivo'); }
+function srcLabel(t){ return t.src === 'yt' ? 'YouTube' : t.src === 'sp' ? 'Spotify' : t.src === 'jm' ? 'Livre' : t.src === 'au' ? 'Audius' : (t.ext || 'Arquivo'); }
 
 /* ===================== Render ===================== */
 const ICON = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
@@ -1070,7 +1101,7 @@ function renderPlayer(){
   $('stage').dataset.mode = S.engine === 'yt' ? 'yt' : S.engine === 'sp' ? 'sp' : 'art';
   if (t && t.src === 'sp') $('spSt').dataset.kind = (t.kind === 'track' || t.kind === 'episode') ? 'short' : 'tall';
   const ext = $('npExt');
-  if (t && (t.src === 'yt' || t.src === 'sp' || (t.src === 'jm' && (t.lic || t.page)))) { ext.hidden = false; ext.href = t.src === 'yt' ? `https://www.youtube.com/watch?v=${t.vid}` : t.src === 'jm' ? (t.lic || t.page) : t.url; ext.querySelector('span').textContent = t.src === 'yt' ? 'Abrir no YouTube' : t.src === 'jm' ? 'Licença da faixa' : 'Abrir no Spotify'; }
+  if (t && (t.src === 'yt' || t.src === 'sp' || (t.src === 'jm' && (t.lic || t.page)) || (t.src === 'au' && t.page))) { ext.hidden = false; ext.href = t.src === 'yt' ? `https://www.youtube.com/watch?v=${t.vid}` : (t.src === 'jm' || t.src === 'au') ? (t.lic || t.page) : t.url; ext.querySelector('span').textContent = t.src === 'yt' ? 'Abrir no YouTube' : t.src === 'jm' ? 'Licença da faixa' : t.src === 'au' ? 'Abrir no Audius' : 'Abrir no Spotify'; }
   else ext.hidden = true;
   $('vol').disabled = S.engine === 'sp';
   const note = $('npNote');
@@ -1102,6 +1133,7 @@ function route(scroll){
   else if (h === 'importar') S.view = 'imp';
   else if (h === 'ajustes') S.view = 'cfg';
   else if (h.startsWith('colecao/')) { S.view = 'coll'; S.collId = h.slice(8); }
+  else if (h.startsWith('playlist/')) { importShared(h.slice(9)); return; }
   else S.view = 'home';
   renderView(); if (scroll) window.scrollTo(0, 0);
   if (S.view === 'search') ensureSearch();
@@ -1303,6 +1335,58 @@ function removeColl(cid){
   c.trackIds.forEach(id => { if (!keep.has(id) && !favs.has(id)) { const t = byId(id); if (t) { if (S.current === id) { stopOthers('none'); S.current = null; S.engine = null; S.playing = false; } tracks.splice(tracks.indexOf(t), 1); } } });
   saveLinks(); toast('Playlist removida'); go('home');
 }
+/* ===================== Compartilhar playlist por link ===================== */
+const b64e = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64d = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return decodeURIComponent(escape(atob(s))); };
+async function shareColl(){
+  const c = getColl(S.collId); if (!c) return;
+  const items = [];
+  c.ids.map(byId).filter(Boolean).forEach(t => {
+    if (items.length >= 60) return;
+    if (t.src === 'au') items.push(['a', t.id.slice(3), t.title, t.artist]);
+    else if (t.src === 'yt' && t.pending && t.query) items.push(['q', t.query, t.title, t.artist]);
+    else if (t.src === 'yt' && t.vid) items.push(['y', t.vid, t.title, t.artist]);
+  });
+  if (!items.length) { toast('Só dá pra compartilhar por link faixas do YouTube e do Audius.'); return; }
+  const url = location.origin + location.pathname + '#playlist/' + b64e(JSON.stringify({n:c.name, t:items}));
+  try { if (navigator.share) { await navigator.share({title: c.name + ' · Soundffz', url}); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); toast('Link copiado. É só mandar pros amigos'); }
+  catch(e){ window.prompt('Copie o link da playlist:', url); }
+}
+async function enrichAu(list){
+  const q = list.slice();
+  const worker = async () => { while (q.length) { const t = q.shift(); try {
+    const j = await getJSON(`${AUDIUS_API}/tracks/${t.id.slice(3)}?app_name=${AUDIUS_APP}`), r = j && j.data;
+    if (r) { const a = auTrack(r); t.cover = a.cover; t.dur = t.dur || a.dur; t.page = a.page; t.artist = a.artist; if (r.title) t.title = r.title; }
+  } catch(e){} } };
+  await Promise.all([worker(), worker(), worker()]); saveLinks(); renderView();
+}
+function importShared(b64){
+  let d = null; try { d = JSON.parse(b64d(b64)); } catch(e){}
+  if (!d || !Array.isArray(d.t) || !d.t.length) { history.replaceState(null, '', location.pathname + location.search); toast('Esse link de playlist não abriu.'); route(false); return; }
+  let c = colls.find(x => x.shared === b64), novas = [];
+  if (!c) {
+    const cid = 'sh-' + Date.now().toString(36), now = Date.now();
+    c = {id:cid, name: String(d.n || 'Playlist compartilhada').slice(0, 60), kind:'Playlist compartilhada', trackIds:[], cover:null, added:now, shared:b64};
+    d.t.slice(0, 60).forEach((it, i) => {
+      if (!Array.isArray(it)) return;
+      const k = it[0], v = String(it[1] || ''), title = String(it[2] || 'Faixa').slice(0, 200), artist = String(it[3] || '').slice(0, 120);
+      let id, t;
+      if (k === 'y' && /^[\w-]{11}$/.test(v)) { id = 'yt-' + v; t = {id, src:'yt', vid:v, title, artist: artist || 'YouTube', cover:`https://i.ytimg.com/vi/${v}/hqdefault.jpg`, dur:0, added:now}; }
+      else if (k === 'a' && /^[A-Za-z0-9]{1,20}$/.test(v)) { id = 'au-' + v; t = {...auTrack({id:v, title, user:{name:artist}}), added:now}; }
+      else if (k === 'q' && v) { id = 'q-' + cid + '-' + i; t = {id, src:'yt', pending:true, query:v.slice(0, 200), vid:'', title, artist: artist || 'YouTube', cover:null, dur:0, added:now}; }
+      else return;
+      if (!tracks.some(x => x.id === id)) { seen.delete(id); tracks.push(t); if (t.src === 'au') novas.push(t); }
+      c.trackIds.push(id);
+    });
+    if (!c.trackIds.length) { history.replaceState(null, '', location.pathname + location.search); toast('Esse link de playlist não abriu.'); route(false); return; }
+    colls.unshift(c); saveLinks();
+    toast('Playlist adicionada: ' + c.name);
+  }
+  history.replaceState(null, '', location.pathname + location.search + '#colecao/' + c.id);
+  route(true);
+  if (novas.length) enrichAu(novas);
+}
 function openNP(){ $('np').classList.add('open'); }
 function closeNP(){ $('np').classList.remove('open'); }
 
@@ -1373,12 +1457,11 @@ $('impForm').addEventListener('submit', e => {
   go('coll', cid);
 });
 $('sForm').addEventListener('submit', e => { e.preventDefault(); S.sq = $('sq').value.trim(); $('sq').blur(); doSearch(); });
-document.querySelectorAll('#seg button').forEach(b => b.onclick = () => { S.ssrc = b.dataset.s; store.set('ssrc', S.ssrc); S.sres = []; S.serr = null; S.sseq++; S.sbusy = false; if (S.sq || (S.ssrc === 'jm' && cfg.jm)) doSearch(); else renderSearch(); });
+document.querySelectorAll('#seg button').forEach(b => b.onclick = () => { S.ssrc = b.dataset.s; store.set('ssrc', S.ssrc); S.sres = []; S.serr = null; S.sseq++; S.sbusy = false; if (S.sq || (S.ssrc === 'jm' && cfg.jm) || S.ssrc === 'au') doSearch(); else renderSearch(); });
 $('cfgForm').addEventListener('submit', e => {
   e.preventDefault();
-  cfg.yt = $('kYt').value.trim(); cfg.jm = $('kJm').value.trim(); store.set('cfg', cfg);
+  cfg.yt = YT_KEY; cfg.jm = JM_ID || $('kJm').value.trim(); store.set('cfg', cfg);
   scache.clear(); S.sres = []; S.serr = null; toast('Ajustes salvos');
-  if (!cfg.yt && cfg.jm) S.ssrc = 'jm'; else if (cfg.yt && !cfg.jm) S.ssrc = 'yt';
   store.set('ssrc', S.ssrc); go('search');
 });
 $('link').addEventListener('input', e => { const v = e.target.value.trim(); if (!v) { setHint(); return; } const d = describe(parseLink(v)); if (!d) setHint('Ainda não reconheci esse link.', 'err'); else setHint(d.ok || d.err, d.ok ? 'ok' : 'err'); });
@@ -1394,6 +1477,7 @@ $('rep').onclick = () => { S.repeat = (S.repeat + 1) % 3; store.set('repeat', S.
 $('miniInfo').onclick = openNP; $('npClose').onclick = closeNP;
 $('cPlay').onclick = () => { const c = getColl(S.collId); if (c && c.ids.length) { S.shuffle = false; store.set('shuffle', false); playFrom(c.ids, c.ids[0], c.name); } };
 $('cShuf').onclick = () => { const c = getColl(S.collId); if (c && c.ids.length) { S.shuffle = true; store.set('shuffle', true); playFrom(c.ids, c.ids[Math.floor(Math.random() * c.ids.length)], c.name); } };
+$('cShare').onclick = shareColl;
 $('cDel').onclick = () => { const b = $('cDel'); if (b.classList.contains('confirm')) removeColl(S.collId); else { b.classList.add('confirm'); b.querySelector('span').textContent = 'Tocar de novo para remover'; } };
 document.querySelectorAll('#chips button').forEach(b => b.onclick = () => { S.filter = b.dataset.f; renderLib(); });
 $('q').addEventListener('input', e => { S.query = e.target.value.trim(); renderLib(); });
