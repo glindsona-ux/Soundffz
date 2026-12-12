@@ -719,6 +719,102 @@ const idb = (() => {
     tx.oncomplete = () => res(req && req.result); tx.onerror = () => rej(tx.error); }); };
   return { put: rec => run('readwrite', s => s.put(rec)), del: id => run('readwrite', s => s.delete(id)), all: () => run('readonly', s => s.getAll()) };
 })();
+/* ===================== Capa embutida no arquivo (MP3/ID3, M4A, FLAC) ===================== */
+const sniffImg = u => u[0]===0xFF&&u[1]===0xD8 ? 'image/jpeg' : u[0]===0x89&&u[1]===0x50 ? 'image/png' : u[0]===0x47&&u[1]===0x49 ? 'image/gif' : (u[0]===0x52&&u[1]===0x49&&u[8]===0x57) ? 'image/webp' : null;
+const u32 = (u, i) => ((u[i] << 24) | (u[i+1] << 16) | (u[i+2] << 8) | u[i+3]) >>> 0;
+const sync32 = (u, i) => ((u[i] & 127) << 21) | ((u[i+1] & 127) << 14) | ((u[i+2] & 127) << 7) | (u[i+3] & 127);
+const imgBlob = img => { const m = sniffImg(img); return m ? new Blob([img], {type:m}) : null; };
+function id3Cover(u, ver){
+  const v2 = ver === 2, hl = v2 ? 6 : 10; let p = 0, best = null;
+  while (p + hl <= u.length && u[p] !== 0) {
+    const id = String.fromCharCode(...u.subarray(p, p + (v2 ? 3 : 4)));
+    const size = v2 ? (u[p+3] << 16) | (u[p+4] << 8) | u[p+5] : ver === 4 ? sync32(u, p+4) : u32(u, p+4);
+    const s = p + hl, e = s + size;
+    if (size <= 0 || e > u.length) break;
+    if (id === 'APIC' || id === 'PIC') {
+      const enc = u[s]; let q = s + 1;
+      if (v2) q += 3; else { while (q < e && u[q] !== 0) q++; q++; }
+      const type = u[q]; q++;
+      if (enc === 1 || enc === 2) { while (q + 1 < e && !(u[q] === 0 && u[q+1] === 0)) q += 2; q += 2; }
+      else { while (q < e && u[q] !== 0) q++; q++; }
+      const b = imgBlob(u.subarray(q, e));
+      if (b && (!best || type === 3)) { best = b; if (type === 3) break; }
+    }
+    p = e;
+  }
+  return best;
+}
+function mp4Find(u, s, e, name){
+  let p = s;
+  while (p + 8 <= e) {
+    let size = u32(u, p), hdr = 8;
+    if (size === 1) { size = u32(u, p + 12); hdr = 16; } else if (size === 0) size = e - p;
+    if (size < hdr) return null;
+    if (String.fromCharCode(u[p+4], u[p+5], u[p+6], u[p+7]) === name) return [p + hdr, Math.min(p + size, e)];
+    p += size;
+  }
+  return null;
+}
+async function mp4Cover(file){
+  let p = 0;
+  for (let n = 0; n < 40 && p + 16 <= file.size; n++) {
+    const h = new Uint8Array(await file.slice(p, p + 16).arrayBuffer());
+    let size = u32(h, 0), hdr = 8;
+    if (size === 1) { size = u32(h, 12); hdr = 16; } else if (size === 0) size = file.size - p;
+    if (size < hdr) return null;
+    if (String.fromCharCode(h[4], h[5], h[6], h[7]) === 'moov') {
+      if (size > 40e6) return null;
+      const m = new Uint8Array(await file.slice(p + hdr, p + size).arrayBuffer());
+      let r = mp4Find(m, 0, m.length, 'udta'); if (!r) return null;
+      r = mp4Find(m, r[0], r[1], 'meta'); if (!r) return null;
+      r = mp4Find(m, r[0] + 4, r[1], 'ilst'); if (!r) return null;
+      r = mp4Find(m, r[0], r[1], 'covr'); if (!r) return null;
+      r = mp4Find(m, r[0], r[1], 'data'); if (!r) return null;
+      return imgBlob(m.subarray(r[0] + 8, r[1]));
+    }
+    p += size;
+  }
+  return null;
+}
+async function flacCover(file){
+  let p = 4;
+  for (let n = 0; n < 60 && p + 4 <= file.size; n++) {
+    const h = new Uint8Array(await file.slice(p, p + 4).arrayBuffer());
+    const last = h[0] & 128, type = h[0] & 127, len = (h[1] << 16) | (h[2] << 8) | h[3];
+    if (type === 6 && len < 30e6) {
+      const b = new Uint8Array(await file.slice(p + 4, p + 4 + len).arrayBuffer());
+      let q = 4; q += 4 + u32(b, q); q += 4 + u32(b, q) + 16; const il = u32(b, q); q += 4;
+      return imgBlob(b.subarray(q, q + il));
+    }
+    if (last) break;
+    p += 4 + len;
+  }
+  return null;
+}
+async function shrinkCover(b){
+  try {
+    const bmp = await createImageBitmap(b), k = Math.min(1, 600 / Math.max(bmp.width, bmp.height));
+    if (k === 1 && b.size < 200e3) return b;
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise(res => c.toBlob(x => res(x || b), 'image/jpeg', .88));
+  } catch(e) { return b; }
+}
+async function readCover(file){
+  try {
+    const h = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+    let raw = null;
+    if (h[0] === 0x49 && h[1] === 0x44 && h[2] === 0x33) {
+      const ver = h[3], size = sync32(h, 6);
+      let buf = new Uint8Array(await file.slice(10, 10 + size).arrayBuffer());
+      if (h[5] & 0x40 && ver >= 3 && buf.length > 6) buf = buf.subarray(ver === 4 ? sync32(buf, 0) : u32(buf, 0) + 4);
+      raw = id3Cover(buf, ver);
+    } else if (h[4] === 0x66 && h[5] === 0x74 && h[6] === 0x79 && h[7] === 0x70) raw = await mp4Cover(file);
+    else if (h[0] === 0x66 && h[1] === 0x4C && h[2] === 0x61 && h[3] === 0x43) raw = await flacCover(file);
+    return raw ? await shrinkCover(raw) : null;
+  } catch(e) { return null; }
+}
+
 async function loadSavedFiles(){
   try {
     const recs = await idb.all();
@@ -727,9 +823,17 @@ async function loadSavedFiles(){
         let t = tracks.find(x => x.id === r.id);
         if (!t) { t = {id:r.id, src:'jm', title:r.title, artist:r.artist, cover:r.cover, stream:r.stream, dl:r.dl, lic:r.lic, page:r.page, dur:r.dur, added:r.added}; tracks.push(t); }
         t.offline = true; t.url = URL.createObjectURL(r.blob);
-      } else if (!byId(r.id)) tracks.push({id:r.id, src:'file', title:r.title, artist:r.artist, ext:r.ext, dur:r.dur, added:r.added, hue:hashHue(r.title), url:URL.createObjectURL(r.blob)});
+      } else if (!byId(r.id)) tracks.push({id:r.id, src:'file', title:r.title, artist:r.artist, ext:r.ext, dur:r.dur, added:r.added, hue:hashHue(r.title), url:URL.createObjectURL(r.blob), cover: r.cv ? URL.createObjectURL(r.cv) : undefined});
     });
     if (recs && recs.length) renderAll();
+    // arquivos salvos antes desta versão: procura a capa uma vez e guarda
+    for (const r of (recs || [])) {
+      if (r.src === 'jm' || r.cv !== undefined) continue;
+      const cv = await readCover(r.blob);
+      idb.put({...r, cv: cv || false}).catch(() => {});
+      const t = tracks.find(x => x.id === r.id);
+      if (cv && t && !t.cover) { t.cover = URL.createObjectURL(cv); renderAll(); }
+    }
   } catch(e) {}
 }
 function addFiles(files){
@@ -743,8 +847,10 @@ function addFiles(files){
       ext:(f.name.split('.').pop() || '').toUpperCase(), dur:0, added:Date.now(), hue:hashHue(f.name), url:URL.createObjectURL(f)};
     tracks.push(t); firstId = firstId || id;
     const probe = new Audio(); probe.preload = 'metadata';
-    probe.onloadedmetadata = () => { t.dur = probe.duration; renderView(); idb.put({id, title:t.title, artist:t.artist, ext:t.ext, dur:t.dur, added:t.added, blob:f}).catch(() => {}); };
-    probe.onerror = () => idb.put({id, title:t.title, artist:t.artist, ext:t.ext, dur:0, added:t.added, blob:f}).catch(() => {});
+    const cvP = readCover(f);
+    cvP.then(cv => { if (cv) { t.cover = URL.createObjectURL(cv); renderAll(); } });
+    probe.onloadedmetadata = () => { t.dur = probe.duration; renderView(); cvP.then(cv => idb.put({id, title:t.title, artist:t.artist, ext:t.ext, dur:t.dur, added:t.added, blob:f, cv: cv || false})).catch(() => {}); };
+    probe.onerror = () => cvP.then(cv => idb.put({id, title:t.title, artist:t.artist, ext:t.ext, dur:0, added:t.added, blob:f, cv: cv || false})).catch(() => {});
     probe.src = t.url;
   });
   toast(list.length === 1 ? '1 música adicionada' : `${list.length} músicas adicionadas`);
@@ -1068,7 +1174,7 @@ async function downloadOffline(id){
 }
 function removeOffline(t){
   idb.del(t.id).catch(() => {});
-  if (t.url && t.url.startsWith('blob:')) { try { URL.revokeObjectURL(t.url); } catch(e){} }
+  if (t.url && t.url.startsWith('blob:')) { try { URL.revokeObjectURL(t.url); if (t.src === 'file' && t.cover) URL.revokeObjectURL(t.cover); } catch(e){} }
   t.offline = false; t.url = t.stream; toast('Download removido (a faixa continua na biblioteca)'); renderAll();
 }
 
@@ -1509,7 +1615,7 @@ function removeTrack(id){
   colls.forEach(c => c.trackIds = c.trackIds.filter(x => x !== id));
   S.queue = S.queue.filter(x => x !== id);
   favs.delete(id); saveFavs(); saveLinks();
-  if (t.src === 'file' || t.offline) { idb.del(id).catch(() => {}); try { URL.revokeObjectURL(t.url); } catch(e){} }
+  if (t.src === 'file' || t.offline) { idb.del(id).catch(() => {}); try { URL.revokeObjectURL(t.url); if (t.src === 'file' && t.cover) URL.revokeObjectURL(t.cover); } catch(e){} }
   if (t.src === 'jm') { t.offline = false; t.url = t.stream; seen.set(t.id, t); }
   toast('Removida'); renderAll();
 }
