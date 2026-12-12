@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Soundffz</title>
-<meta name="description" content="Soundffz: seu app de música. Busque no YouTube, ouça músicas livres offline e toque seus arquivos.">
+<meta name="description" content="Soundffz: seu app de música. Busque no YouTube e no Audius, ouça rádios ao vivo e toque seus arquivos.">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -220,12 +220,15 @@ li:hover .del,.del:focus-visible,.del.confirm{opacity:1}
 .art-st{position:relative}
 .art-st .cv{border-radius:20px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
 .art-st canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:difference;pointer-events:none;border-radius:20px}
-.yt-st,.sp-st{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;overflow:hidden}
-.stage[data-mode="yt"] .art-st,.stage[data-mode="sp"] .art-st{display:none}
+.yt-st,.sp-st,.sc-st,.mx-st{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;overflow:hidden}
+.stage[data-mode="yt"] .art-st,.stage[data-mode="sp"] .art-st,.stage[data-mode="sc"] .art-st,.stage[data-mode="mx"] .art-st{display:none}
 .stage[data-mode="yt"] .yt-st{position:relative;width:100%;height:auto;aspect-ratio:16/9;opacity:1;pointer-events:auto;border-radius:16px;background:#000}
 .stage[data-mode="sp"] .sp-st{position:relative;width:100%;height:352px;opacity:1;pointer-events:auto;border-radius:14px}
 .stage[data-mode="sp"] .sp-st[data-kind="short"]{height:152px}
-.yt-st iframe,.sp-st iframe{position:absolute;inset:0;width:100%!important;height:100%!important;border:0}
+.stage[data-mode="sc"] .sc-st{position:relative;width:100%;height:352px;opacity:1;pointer-events:auto;border-radius:14px}
+.stage[data-mode="sc"] .sc-st[data-kind="short"]{height:166px}
+.stage[data-mode="mx"] .mx-st{position:relative;width:100%;height:120px;opacity:1;pointer-events:auto;border-radius:14px}
+.yt-st iframe,.sp-st iframe,.sc-st iframe,.mx-st iframe{position:absolute;inset:0;width:100%!important;height:100%!important;border:0}
 .titlerow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .titlerow h3{font-family:var(--display);font-stretch:112%;font-weight:800;font-size:23px;line-height:1.1;letter-spacing:-.025em;margin:0;overflow-wrap:anywhere}
 .titlerow p{margin:5px 0 0;color:var(--muted)}
@@ -466,16 +469,16 @@ input[type=range]::-moz-range-thumb{width:3px;height:16px;border-radius:0;backgr
         <p class="date" id="date"></p>
       </div>
       <form class="linkbar" id="linkForm" autocomplete="off">
-        <label class="lb-field" for="link"><svg class="i"><use href="#i-link"/></svg><input id="link" type="text" inputmode="url" placeholder="Cole um link do YouTube ou do Spotify" spellcheck="false"></label>
+        <label class="lb-field" for="link"><svg class="i"><use href="#i-link"/></svg><input id="link" type="text" inputmode="url" placeholder="Cole um link do YouTube, Spotify, SoundCloud ou Mixcloud" spellcheck="false"></label>
         <div class="lb-actions">
           <button class="btn pri" type="submit">Adicionar</button>
           <label class="btn gho" for="file" tabindex="0" id="fileLabel"><svg class="i"><use href="#i-file"/></svg>Arquivos</label>
           <button class="btn gho" type="button" data-go="imp">Colar lista</button>
         </div>
-        <div class="lb-hint" id="linkHint">Cole um link do YouTube ou do Spotify. Para trazer uma playlist inteira, use Colar lista.</div>
+        <div class="lb-hint" id="linkHint">Cole um link do YouTube, Spotify, SoundCloud ou Mixcloud. Para trazer uma playlist inteira, use Colar lista.</div>
       </form>
 
-      <div class="empty" id="homeEmpty" hidden style="margin-top:28px"><strong>Sua biblioteca está vazia</strong>Busque uma música no YouTube ou nas músicas livres (que dá pra baixar e ouvir offline).<br><button class="btn pri sm" data-go="search">Buscar músicas</button></div>
+      <div class="empty" id="homeEmpty" hidden style="margin-top:28px"><strong>Sua biblioteca está vazia</strong>Busque uma música no YouTube ou no Audius, ou escute uma rádio ao vivo.<br><button class="btn pri sm" data-go="search">Buscar músicas</button></div>
       <div id="homeLib">
         <div class="sechead"><h2>Suas coleções</h2></div>
         <div class="shelf" id="shelf"></div>
@@ -494,9 +497,11 @@ input[type=range]::-moz-range-thumb{width:3px;height:16px;border-radius:0;backgr
         <button data-f="fav" aria-pressed="false">Favoritas</button>
         <button data-f="yt" aria-pressed="false">YouTube</button>
         <button data-f="sp" aria-pressed="false">Spotify</button>
+        <button data-f="sc" aria-pressed="false">SoundCloud</button>
+        <button data-f="mx" aria-pressed="false">Mixcloud</button>
         <button data-f="file" aria-pressed="false">Arquivos</button>
         <button data-f="au" aria-pressed="false">Audius</button>
-        <button data-f="jm" aria-pressed="false">Músicas livres</button>
+        <button data-f="rd" aria-pressed="false">Rádios</button>
         <button data-f="off" aria-pressed="false">Offline</button>
       </div>
       <div class="count" id="libCount"></div>
@@ -511,7 +516,8 @@ input[type=range]::-moz-range-thumb{width:3px;height:16px;border-radius:0;backgr
       <div class="seg" id="seg">
         <button data-s="yt" aria-pressed="true">YouTube</button>
         <button data-s="au" aria-pressed="false">Audius</button>
-        <button data-s="jm" aria-pressed="false">Músicas livres (offline)</button>
+        <button data-s="rd" aria-pressed="false">Rádios ao vivo</button>
+        <button data-s="mx" aria-pressed="false">Mixcloud</button>
       </div>
       <div class="count" id="sCount"></div>
       <ol class="list" id="sList"></ol>
@@ -538,22 +544,14 @@ input[type=range]::-moz-range-thumb{width:3px;height:16px;border-radius:0;backgr
     <!-- Ajustes -->
     <section id="vCfg" hidden>
       <div class="phead"><h1 class="big">Ajustes<span class="dot">.</span></h1></div>
-      <form class="cfg" id="cfgForm" autocomplete="off">
-        <div class="field">
-          <label for="kJm">Client ID do Jamendo</label>
-          <input id="kJm" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="a1b2c3d4">
-          <p>Opcional. Grátis. Crie um app em <a href="https://devportal.jamendo.com" target="_blank" rel="noopener">devportal.jamendo.com</a> e copie o Client ID. Dá músicas inteiras e liberadas para baixar.</p>
-        </div>
-        <div><button class="btn pri" type="submit">Salvar</button></div>
-      </form>
       <div class="how">
         <b>Como funciona</b>
         <ul>
           <li><b>YouTube:</b> busca e toca a música inteira pelo player oficial. Precisa de internet e a tela precisa ficar ligada. O YouTube não permite baixar o áudio. A busca é compartilhada entre todo mundo e tem um limite por dia.</li>
           <li><b>Audius:</b> músicas inteiras de artistas independentes, grátis e sem limite de busca. Toca em segundo plano.</li>
-          <li><b>Músicas livres:</b> faixas inteiras de artistas independentes (Creative Commons). Toque em ⬇ para salvar no aparelho e ouvir sem internet.</li>
+          <li><b>SoundCloud e Mixcloud:</b> cole o link de uma faixa, set ou playlist na tela Início. O Mixcloud também tem busca própria na aba Buscar.</li>
+          <li><b>Rádios:</b> milhares de rádios ao vivo, do Brasil e do mundo, sem limite de busca. Toca em segundo plano.</li>
           <li><b>Seus arquivos:</b> MP3 do aparelho também ficam salvos e tocam offline.</li>
-          <li>O Client ID do Jamendo, se você colocar, fica só neste navegador.</li>
         </ul>
       </div>
     </section>
@@ -590,6 +588,8 @@ input[type=range]::-moz-range-thumb{width:3px;height:16px;border-radius:0;backgr
         <div class="art-st"><span class="cv" id="npCover"></span><canvas id="viz"></canvas></div>
         <div class="yt-st"><div id="ytHost"></div></div>
         <div class="sp-st" id="spSt" data-kind="tall"><div id="spHost"></div></div>
+        <div class="sc-st" id="scSt" data-kind="short"><div id="scHost"></div></div>
+        <div class="mx-st" id="mxSt"><div id="mxHost"></div></div>
       </div>
       <div class="titlerow">
         <div style="min-width:0"><h3 id="npTitle">Soundffz</h3><p id="npArtist">Escolha uma música</p></div>
@@ -646,7 +646,6 @@ input[type=range]::-moz-range-thumb{width:3px;height:16px;border-radius:0;backgr
 /* Chave pública do YouTube: todo mundo que abrir o app usa esta chave (a cota diária é compartilhada).
    No Google Cloud, restrinja a chave ao endereço do seu site e só à "YouTube Data API v3". */
 const YT_KEY = 'AIzaSyDlm-JCxA40Ls9P2ccd6iw3iM6fn0bcQJQ';
-const JM_ID = '';   // opcional: Client ID do Jamendo. Se preencher aqui, some do Ajustes.
 const AUDIUS_API = 'https://api.audius.co/v1', AUDIUS_APP = 'Soundffz';
 const $ = id => document.getElementById(id);
 const audio = $('audio'), audioR = new Audio(); audioR.preload = 'auto';
@@ -663,8 +662,7 @@ const isMobile = () => matchMedia('(max-width:1023px)').matches;
 /* ===================== Estado ===================== */
 const tracks = [];
 const seen = new Map();                        // resultados de busca que ainda não estão na biblioteca
-const cfg = store.get('cfg', {yt:'', jm:''});  // Client ID do Jamendo (fica só neste navegador)
-cfg.yt = YT_KEY; if (JM_ID) cfg.jm = JM_ID;
+const cfg = {yt: YT_KEY};  // chave pública do YouTube (veja o topo do código)
 let colls = store.get('colls', []);           // playlists do YouTube importadas
 const favs = new Set(store.get('favs', []));
 const S = {
@@ -674,14 +672,15 @@ const S = {
   shuffle: store.get('shuffle', false), repeat: store.get('repeat', 0), vol: store.get('vol', 80),
   ssrc: store.get('ssrc', 'yt'), sq:'', sres:[], sbusy:false, serr:null, sseq:0, errs:0,
 };
+if (!['yt', 'au', 'rd', 'mx'].includes(S.ssrc)) S.ssrc = 'yt';
 const byId = id => tracks.find(t => t.id === id) || seen.get(id);
 const initial = t => ((t.title || '').trim()[0] || '♪').toUpperCase();
 const hashHue = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h) % 360; };
 const SP_KIND = {track:'Música', playlist:'Playlist', album:'Álbum', artist:'Artista', episode:'Episódio', show:'Podcast'};
 
-(store.get('links', []) || []).forEach(t => { if (t && t.id && !byId(t.id)) { if (t.src === 'jm' || t.src === 'au') t.url = t.stream; tracks.push(t); } });
+(store.get('links', []) || []).forEach(t => { if (t && t.id && !byId(t.id)) { if (t.src === 'jm' || t.src === 'au' || t.src === 'rd') t.url = t.stream; tracks.push(t); } });
 function saveLinks(){
-  store.set('links', tracks.filter(t => t.src === 'yt' || t.src === 'sp' || t.src === 'jm' || t.src === 'au').map(({id,src,vid,kind,uri,url,title,artist,cover,dur,added,placeholder,stream,dl,lic,page,query,pending}) => ({id,src,vid,kind,uri,url: src === 'jm' ? undefined : url,title,artist,cover,dur,added,placeholder,stream,dl,lic,page,query,pending})));
+  store.set('links', tracks.filter(t => t.src === 'yt' || t.src === 'sp' || t.src === 'jm' || t.src === 'au' || t.src === 'rd' || t.src === 'sc' || t.src === 'mx').map(({id,src,vid,kind,uri,url,title,artist,cover,dur,added,placeholder,stream,dl,lic,page,query,pending,key}) => ({id,src,vid,kind,uri,url: src === 'jm' ? undefined : url,title,artist,cover,dur,added,placeholder,stream,dl,lic,page,query,pending,key})));
   store.set('colls', colls);
 }
 const saveFavs = () => store.set('favs', [...favs]);
@@ -746,6 +745,19 @@ function parseLink(raw){
     if (vid) return {src:'yt', kind:'video', vid};
     return null;
   }
+  if (h === 'on.soundcloud.com') return {src:'sc', short:true};
+  if (h === 'soundcloud.com') {
+    const parts = u.pathname.split('/').filter(Boolean), RES = ['sets', 'likes', 'reposts', 'tracks', 'albums', 'popular-tracks', 'following', 'followers', 'comments'];
+    if (parts.length >= 3 && parts[1] === 'sets') return {src:'sc', kind:'set', path: parts.slice(0, 3).join('/')};
+    if (parts.length === 2 && !RES.includes(parts[1])) return {src:'sc', kind:'track', path: parts.join('/')};
+    if (parts.length === 3 && !RES.includes(parts[1])) return {src:'sc', kind:'track', path: parts.join('/')};
+    return {src:'sc', bad:'Esse link do SoundCloud é de perfil ou de lista. Cole o link de uma faixa ou de um set.'};
+  }
+  if (h === 'mixcloud.com') {
+    const parts = u.pathname.split('/').filter(Boolean), NO = ['discover', 'search', 'upload', 'select', 'live', 'categories', 'tag', 'popular', 'dashboard', 'settings'], RES = ['uploads', 'favorites', 'listens', 'followers', 'following', 'playlists', 'stream', 'reposts', 'shows', 'live'];
+    if (parts.length === 2 && !NO.includes(parts[0]) && !RES.includes(parts[1])) return {src:'mx', path: parts.join('/')};
+    return {src:'mx', bad:'Esse link do Mixcloud é de perfil ou de lista. Cole o link de um set (mixcloud.com/artista/nome-do-set).'};
+  }
   if (h === 'open.spotify.com' || h === 'play.spotify.com') {
     const m = u.pathname.match(/(track|playlist|album|artist|episode|show)\/([A-Za-z0-9]+)/);
     if (m) return {src:'sp', kind:m[1], id:m[2]};
@@ -755,7 +767,10 @@ function parseLink(raw){
 }
 function describe(p){
   if (!p) return null;
-  if (p.short) return {err:'Link curto do Spotify não funciona aqui. Abra o link no navegador e copie o endereço completo (open.spotify.com/…).'};
+  if (p.bad) return {err:p.bad};
+  if (p.short) return {err: p.src === 'sc' ? 'Link curto do SoundCloud não funciona aqui. Abra o link no navegador e copie o endereço completo (soundcloud.com/…).' : 'Link curto do Spotify não funciona aqui. Abra o link no navegador e copie o endereço completo (open.spotify.com/…).'};
+  if (p.src === 'sc') return {ok: p.kind === 'set' ? 'Set/playlist do SoundCloud' : 'Faixa do SoundCloud'};
+  if (p.src === 'mx') return {ok: 'Set do Mixcloud'};
   if (p.src === 'yt') return {ok: p.kind === 'playlist' ? 'Playlist do YouTube: todas as músicas entram na sua biblioteca' : 'Vídeo do YouTube'};
   return {ok: `${SP_KIND[p.kind] || 'Link'} do Spotify`};
 }
@@ -783,6 +798,42 @@ function addSpotify(p){
   tracks.push(t);
   queueMeta(async () => { const m = await getJSON('https://open.spotify.com/oembed?url=' + encodeURIComponent(url)); if (m) { if (m.title) t.title = m.title; if (m.thumbnail_url) t.cover = m.thumbnail_url; t.placeholder = false; } });
   return t;
+}
+function addSc(p){
+  const id = 'sc-' + p.path; let t = byId(id); if (t) return t;
+  const url = 'https://soundcloud.com/' + p.path;
+  t = {id, src:'sc', kind:p.kind, url, title: p.kind === 'set' ? 'Set do SoundCloud' : 'Faixa do SoundCloud', artist:'SoundCloud', cover:null, dur:0, added:Date.now(), placeholder:true};
+  tracks.push(t);
+  queueMeta(async () => { const m = await getJSON('https://soundcloud.com/oembed?format=json&url=' + encodeURIComponent(url)); if (m && m.title) { t.title = m.author_name && m.title.endsWith(' by ' + m.author_name) ? m.title.slice(0, -(' by ' + m.author_name).length) : m.title; if (m.author_name) t.artist = m.author_name; if (m.thumbnail_url) t.cover = m.thumbnail_url; t.placeholder = false; } });
+  return t;
+}
+function addMx(p){
+  const id = 'mx-' + p.path; let t = byId(id); if (t) return t;
+  const key = '/' + p.path + '/';
+  t = {id, src:'mx', key, url:'https://www.mixcloud.com' + key, title:'Set do Mixcloud', artist:'Mixcloud', cover:null, dur:0, added:Date.now(), placeholder:true};
+  tracks.push(t);
+  queueMeta(async () => { const m = await mxApi(key).catch(() => null); if (m && m.name) { const a = mxTrack(m); t.title = a.title; t.artist = a.artist; t.cover = a.cover; t.dur = t.dur || a.dur; t.placeholder = false; } });
+  return t;
+}
+function jsonp(url){
+  return new Promise((res, rej) => {
+    const cb = '__mx' + Math.random().toString(36).slice(2), s = document.createElement('script');
+    const done = v => { clearTimeout(tm); delete window[cb]; s.remove(); v ? res(v) : rej(new Error('jsonp')); };
+    const tm = setTimeout(() => done(null), 9000);
+    window[cb] = d => done(d); s.onerror = () => done(null);
+    s.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb; document.head.appendChild(s);
+  });
+}
+async function mxApi(path){ const u = 'https://api.mixcloud.com' + path; return (await getJSON(u)) || (await jsonp(u)); }
+function mxTrack(r){
+  const pic = r.pictures || {}, key = r.key || '';
+  return {id:'mx-' + key.replace(/^\/|\/$/g, ''), src:'mx', key, url:'https://www.mixcloud.com' + key, title:r.name || 'Set do Mixcloud', artist:(r.user && (r.user.name || r.user.username)) || 'Mixcloud',
+    cover:pic.large || pic.extra_large || pic.medium || null, dur:+r.audio_length || 0, added:0};
+}
+async function searchMx(q){
+  const j = await mxApi(q ? `/search/?type=cloudcast&limit=30&q=${encodeURIComponent(q)}` : '/popular/?limit=30').catch(() => null);
+  if (!j) throw new Error('Não consegui abrir o Mixcloud agora. Confira a internet e tente de novo.');
+  return (j.data || []).filter(r => r && r.key).map(r => norm(mxTrack(r)));
 }
 async function importYtPlaylist(list, firstVid){
   toast('Lendo a playlist do YouTube…');
@@ -815,15 +866,19 @@ async function importYtPlaylist(list, firstVid){
 }
 function submitLink(){
   const input = $('link'), raw = input.value, p = parseLink(raw), d = describe(p);
-  if (!p || d.err) { setHint(d && d.err ? d.err : 'Esse link não é do YouTube nem do Spotify.', 'err'); return; }
+  if (!p || d.err) { setHint(d && d.err ? d.err : 'Esse link não é do YouTube, Spotify, SoundCloud nem Mixcloud.', 'err'); return; }
   input.value = ''; setHint();
   if (p.src === 'yt' && p.kind === 'playlist') { importYtPlaylist(p.list, p.vid); return; }
   if (p.src === 'yt') { const t = addYtVideo(p.vid); saveLinks(); playFrom(ytIds(), t.id, 'YouTube'); toast('Vídeo adicionado'); return; }
+  if (p.src === 'sc') { const t = addSc(p); saveLinks(); playFrom(scIds(), t.id, 'SoundCloud'); toast(p.kind === 'set' ? 'Set do SoundCloud adicionado' : 'Faixa do SoundCloud adicionada'); return; }
+  if (p.src === 'mx') { const t = addMx(p); saveLinks(); playFrom(mxIds(), t.id, 'Mixcloud'); toast('Set do Mixcloud adicionado'); return; }
   const t = addSpotify(p); saveLinks(); playFrom(spIds(), t.id, 'Spotify'); toast(`${SP_KIND[p.kind] || 'Link'} do Spotify adicionado`);
 }
-const HINT_DEFAULT = 'Cole um link do YouTube ou do Spotify. Para trazer uma playlist inteira, use Colar lista.';
+const HINT_DEFAULT = 'Cole um link do YouTube, Spotify, SoundCloud ou Mixcloud. Para trazer uma playlist inteira, use Colar lista.';
 function setHint(msg, cls){ const h = $('linkHint'); h.textContent = msg || HINT_DEFAULT; h.className = 'lb-hint' + (cls ? ' ' + cls : ''); }
 const ytIds = () => tracks.filter(t => t.src === 'yt' && !t.pending).sort((a, b) => b.added - a.added).map(t => t.id);
+const scIds = () => tracks.filter(t => t.src === 'sc').sort((a, b) => b.added - a.added).map(t => t.id);
+const mxIds = () => tracks.filter(t => t.src === 'mx').sort((a, b) => b.added - a.added).map(t => t.id);
 const spIds = () => tracks.filter(t => t.src === 'sp').sort((a, b) => b.added - a.added).map(t => t.id);
 
 /* ===================== Busca: YouTube e músicas livres ===================== */
@@ -890,16 +945,6 @@ async function searchYtLive(q){
       cover:`https://i.ytimg.com/vi/${vid}/hqdefault.jpg`, dur: d && d.contentDetails ? isoSec(d.contentDetails.duration) : 0, added:0});
   });
 }
-async function searchJm(q){
-  const u = new URL('https://api.jamendo.com/v3.0/tracks/');
-  const p = {client_id: cfg.jm, format:'json', limit:'30', audioformat:'mp32', imagesize:'300', order: q ? 'relevance' : 'popularity_week'};
-  if (q) p.search = q;
-  Object.entries(p).forEach(([k, v]) => u.searchParams.set(k, v));
-  const j = await apiJSON(u, r => new Error('O Jamendo recusou a busca (' + r.status + '). Confira o Client ID em Ajustes.'));
-  if (j.headers && j.headers.status === 'failed') throw new Error('O Jamendo recusou a busca: ' + (j.headers.error_message || 'confira o Client ID em Ajustes.'));
-  return (j.results || []).filter(r => r.audio).map(r => norm({id:'jm-' + r.id, src:'jm', title:r.name, artist:r.artist_name, cover:r.image || r.album_image || null,
-    stream:r.audio, url:r.audio, dl: r.audiodownload_allowed ? r.audiodownload : null, lic:r.license_ccurl || '', page:r.shareurl || '', dur:+r.duration || 0, added:0}));
-}
 const auStream = id => `${AUDIUS_API}/tracks/${id}/stream?app_name=${AUDIUS_APP}`;
 function auTrack(r){
   const a = r.artwork || {}, u = r.user || {};
@@ -912,6 +957,36 @@ async function searchAu(q){
   u.searchParams.set('limit', '30'); u.searchParams.set('app_name', AUDIUS_APP);
   const j = await apiJSON(u, r => new Error('O Audius recusou a busca (' + r.status + '). Tente de novo daqui a pouco.'));
   return (j.data || []).filter(r => r && r.id && r.is_streamable !== false).map(r => norm(auTrack(r)));
+}
+async function trendYt(){
+  const k = '__em_alta__' + REGIAO, hit = ycGet(k); if (hit) return hit.map(x => norm({...x}));
+  let r; try { r = await ytApi('videos', {part:'snippet,contentDetails,status', chart:'mostPopular', videoCategoryId:'10', regionCode:REGIAO, maxResults:'30'}); }
+  catch(e){ if (/cota|chave/i.test(e.message || '')) throw e; return []; }
+  const res = (r.items || []).filter(tocavel).map(v => { const sn = v.snippet || {};
+    return norm({id:'yt-' + v.id, src:'yt', vid:v.id, title: unesc(sn.title || 'Vídeo do YouTube'), artist: unesc(sn.channelTitle || 'YouTube').replace(/\s*-\s*Topic$/i, ''),
+      cover:`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`, dur: v.contentDetails ? isoSec(v.contentDetails.duration) : 0, added:0}); });
+  if (res.length) ycSet(k, res); return res;
+}
+/* Rádios ao vivo (Radio Browser: lista aberta, sem chave) */
+const RB = ['https://de1.api.radio-browser.info', 'https://de2.api.radio-browser.info', 'https://nl1.api.radio-browser.info', 'https://at1.api.radio-browser.info'];
+let rbAt = 0;
+async function rbGet(path){
+  for (let k = 0; k < RB.length; k++) {
+    const i = (rbAt + k) % RB.length;
+    try { const r = await withTimeout(fetch(RB[i] + path), 7000); if (!r.ok) throw new Error('http ' + r.status); const j = await r.json(); rbAt = i; return j; } catch(e){}
+  }
+  throw new Error('Não consegui abrir a lista de rádios agora. Confira a internet e tente de novo.');
+}
+function rdTrack(s){
+  const url = s.url_resolved, place = s.state || s.country || '', tag = (s.tags || '').split(',').map(x => x.trim()).filter(Boolean)[0] || '';
+  return {id:'rd-' + s.stationuuid, src:'rd', title: (s.name || 'Rádio').trim(), artist: [place, tag].filter(Boolean).join(' · ') || 'Ao vivo',
+    cover: /^https:/i.test(s.favicon || '') ? s.favicon : null, stream:url, url, page: /^https:/i.test(s.homepage || '') ? s.homepage : '', dur:0, added:0};
+}
+async function searchRd(q){
+  const base = '&hidebroken=true&order=clickcount&reverse=true&limit=80', enc = encodeURIComponent;
+  let list = await rbGet(q ? `/json/stations/search?name=${enc(q)}${base}` : `/json/stations/search?countrycode=BR${base}`);
+  if (q && list.length < 5) { try { const t = await rbGet(`/json/stations/search?tag=${enc(q)}${base}`), have = new Set(list.map(s => s.stationuuid)); list = list.concat(t.filter(s => !have.has(s.stationuuid))); } catch(e){} }
+  return list.filter(s => s.stationuuid && /^https:/i.test(s.url_resolved || '') && s.hls !== 1).slice(0, 40).map(s => norm(rdTrack(s)));
 }
 async function resolvePending(t){
   if (!cfg.yt) { toast('Coloque a chave do YouTube em Ajustes para tocar essa playlist.'); return false; }
@@ -932,31 +1007,27 @@ function parseList(txt){
 async function doSearch(){
   const q = S.sq.trim(), src = S.ssrc, my = ++S.sseq;
   S.serr = null;
-  if (!(src === 'yt' ? cfg.yt : src === 'au' ? true : cfg.jm) || (src === 'yt' && !q)) { S.sres = []; S.sbusy = false; renderSearch(); return; }
   const key = src + '|' + q;
   if (scache.has(key)) { S.sres = scache.get(key); S.sbusy = false; renderSearch(); return; }
   S.sbusy = true; S.sres = []; renderSearch();
-  try { const res = await (src === 'yt' ? searchYt(q) : src === 'au' ? searchAu(q) : searchJm(q)); scache.set(key, res); if (my === S.sseq) S.sres = res; }
+  try { const res = await (src === 'yt' ? (q ? searchYt(q) : trendYt()) : src === 'au' ? searchAu(q) : src === 'mx' ? searchMx(q) : searchRd(q)); scache.set(key, res); if (my === S.sseq) S.sres = res; }
   catch(e){ if (my === S.sseq) S.serr = e.message || 'Não deu certo.'; }
   if (my === S.sseq) { S.sbusy = false; renderSearch(); }
 }
-function ensureSearch(){ if (((S.ssrc === 'jm' && cfg.jm) || S.ssrc === 'au') && !S.sres.length && !S.sbusy && !S.sq && !S.serr) doSearch(); }
+function ensureSearch(){ if (!S.sres.length && !S.sbusy && !S.sq && !S.serr) doSearch(); }
 function renderSearch(){
-  const jm = S.ssrc === 'jm', au = S.ssrc === 'au', missing = jm && !cfg.jm, l = S.sres;
+  const au = S.ssrc === 'au', rd = S.ssrc === 'rd', mx = S.ssrc === 'mx', l = S.sres;
   document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.ssrc));
-  $('sq').placeholder = jm ? 'Músicas livres: nome ou artista' : au ? 'Audius: música ou artista' : 'Buscar no YouTube: música ou artista';
-  $('sCount').innerHTML = S.sbusy ? '<span class="spin"></span>Buscando…' : (l.length ? ((jm || au) && !S.sq ? 'Em alta esta semana: ' : '') + plural(l.length, 'resultado', 'resultados') : '');
+  $('sq').placeholder = mx ? 'Mixcloud: set, DJ ou estilo' : rd ? 'Rádio: nome ou estilo' : au ? 'Audius: música ou artista' : 'Buscar no YouTube: música ou artista';
+  const hot = !S.sq ? (mx ? 'Mais ouvidos agora: ' : rd ? 'Rádios mais ouvidas: ' : au ? 'Em alta esta semana: ' : 'Em alta agora: ') : '';
+  $('sCount').innerHTML = S.sbusy ? '<span class="spin"></span>Buscando…' : (l.length ? hot + plural(l.length, 'resultado', 'resultados') : '');
   renderRows($('sList'), l);
   let html = '';
-  if (missing) html = `<strong>Falta o Client ID do Jamendo</strong>É grátis e leva uns 2 minutos para criar.<br><button class="btn pri sm" data-go="cfg">Abrir ajustes</button>`;
-  else if (S.serr) html = `<strong>Não deu certo</strong>${esc(S.serr)}`;
+  if (S.serr) html = `<strong>Não deu certo</strong>${esc(S.serr)}`;
   else if (!S.sbusy && !l.length) html = S.sq ? `<strong>Nada encontrado</strong>Nenhum resultado para “${esc(S.sq)}”.` : '<strong>Busque uma música</strong>Digite o nome da música ou do artista e aperte Enter.';
   $('sEmpty').hidden = !html; $('sEmpty').innerHTML = html;
 }
-function renderCfg(){
-  $('cfgForm').hidden = !!JM_ID;
-  if (document.activeElement !== $('kJm')) $('kJm').value = cfg.jm || '';
-}
+function renderCfg(){ /* sem campos: as chaves ficam no código */ }
 
 /* Baixar para ouvir offline (só faixas livres que o artista liberou) */
 async function downloadOffline(id){
@@ -989,7 +1060,10 @@ function collections(){
   const sp = spIds(); if (sp.length) out.push({id:'sp', name:'Do Spotify', kind:'Spotify', ids:sp, cover:(sp.map(byId).find(t => t.cover) || {}).cover || 'sp', sub:plural(sp.length, 'link', 'links')});
   const off = tracks.filter(t => t.offline).sort((a, b) => b.added - a.added); if (off.length) out.push({id:'off', name:'Baixadas', kind:'Offline', ids:off.map(t => t.id), cover:'off', sub:plural(off.length)});
   const jm = tracks.filter(t => t.src === 'jm').sort((a, b) => b.added - a.added); if (jm.length) out.push({id:'jm', name:'Músicas livres', kind:'Creative Commons', ids:jm.map(t => t.id), cover:(jm.find(t => t.cover) || {}).cover || 'off', sub:plural(jm.length)});
+  const sc = scIds(); if (sc.length) out.push({id:'sc', name:'Do SoundCloud', kind:'SoundCloud', ids:sc, cover:(sc.map(byId).find(t => t.cover) || {}).cover || 'sp', sub:plural(sc.length)});
+  const mx = mxIds(); if (mx.length) out.push({id:'mx', name:'Do Mixcloud', kind:'Mixcloud', ids:mx, cover:(mx.map(byId).find(t => t.cover) || {}).cover || 'sp', sub:plural(mx.length, 'set', 'sets')});
   const au = tracks.filter(t => t.src === 'au').sort((a, b) => b.added - a.added); if (au.length) out.push({id:'au', name:'Do Audius', kind:'Audius', ids:au.map(t => t.id), cover:(au.find(t => t.cover) || {}).cover || 'off', sub:plural(au.length)});
+  const rd = tracks.filter(t => t.src === 'rd').sort((a, b) => b.added - a.added); if (rd.length) out.push({id:'rd', name:'Rádios', kind:'Ao vivo', ids:rd.map(t => t.id), cover:(rd.find(t => t.cover) || {}).cover || 'off', sub:plural(rd.length, 'rádio', 'rádios')});
   const fl = tracks.filter(t => t.src === 'file').sort((a, b) => b.added - a.added); if (fl.length) out.push({id:'files', name:'Seus arquivos', kind:'Do aparelho', ids:fl.map(t => t.id), cover:'files', sub:plural(fl.length)});
   return out;
 }
@@ -1009,7 +1083,7 @@ function collInner(c){
   if (c.cover === 'sp' || !c.cover) return `<span class="pat p2"></span>`;
   return `<img src="${esc(c.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`;
 }
-function srcLabel(t){ return t.src === 'yt' ? 'YouTube' : t.src === 'sp' ? 'Spotify' : t.src === 'jm' ? 'Livre' : t.src === 'au' ? 'Audius' : (t.ext || 'Arquivo'); }
+function srcLabel(t){ return t.src === 'yt' ? 'YouTube' : t.src === 'sp' ? 'Spotify' : t.src === 'jm' ? 'Livre' : t.src === 'au' ? 'Audius' : t.src === 'rd' ? 'Rádio' : t.src === 'sc' ? 'SoundCloud' : t.src === 'mx' ? 'Mixcloud' : (t.ext || 'Arquivo'); }
 
 /* ===================== Render ===================== */
 const ICON = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
@@ -1024,7 +1098,7 @@ function rowHTML(t, i){
     ${lib ? '' : `<button class="ib" data-act="add" aria-label="Adicionar à biblioteca">${ICON('plus')}</button>`}
     ${t.src === 'jm' && (t.dl || t.offline) ? `<button class="ib dl${t.offline ? ' on' : ''}" data-act="dl" aria-label="${t.offline ? 'Remover download' : 'Baixar para ouvir offline'}">${t.dling ? '<span class="spin"></span>' : ICON(t.offline ? 'check' : 'dl')}</button>` : ''}
     <button class="ib fav" data-act="fav" aria-pressed="${favs.has(t.id)}" aria-label="${favs.has(t.id) ? 'Tirar das favoritas' : 'Favoritar'}">${ICON(favs.has(t.id) ? 'heart-f' : 'heart')}</button>
-    <span class="dur">${t.dur ? fmt(t.dur) : ''}</span>
+    <span class="dur">${t.dur ? fmt(t.dur) : (t.src === 'rd' ? 'LIVE' : '')}</span>
     ${lib ? `<button class="ib del" data-act="del" aria-label="Remover">${ICON('x')}</button>` : ''}
   </li>`;
 }
@@ -1098,15 +1172,17 @@ function renderPlayer(){
   $('shuf').setAttribute('aria-pressed', S.shuffle);
   $('rep').setAttribute('aria-pressed', S.repeat > 0); $('repOne').hidden = S.repeat !== 2;
   $('rep').setAttribute('aria-label', ['Repetir: desligado', 'Repetir: todas', 'Repetir: esta'][S.repeat]);
-  $('stage').dataset.mode = S.engine === 'yt' ? 'yt' : S.engine === 'sp' ? 'sp' : 'art';
+  $('stage').dataset.mode = S.engine === 'yt' ? 'yt' : S.engine === 'sp' ? 'sp' : S.engine === 'sc' ? 'sc' : S.engine === 'mx' ? 'mx' : 'art';
+  if (t && t.src === 'sc') $('scSt').dataset.kind = t.kind === 'set' ? 'tall' : 'short';
   if (t && t.src === 'sp') $('spSt').dataset.kind = (t.kind === 'track' || t.kind === 'episode') ? 'short' : 'tall';
   const ext = $('npExt');
-  if (t && (t.src === 'yt' || t.src === 'sp' || (t.src === 'jm' && (t.lic || t.page)) || (t.src === 'au' && t.page))) { ext.hidden = false; ext.href = t.src === 'yt' ? `https://www.youtube.com/watch?v=${t.vid}` : (t.src === 'jm' || t.src === 'au') ? (t.lic || t.page) : t.url; ext.querySelector('span').textContent = t.src === 'yt' ? 'Abrir no YouTube' : t.src === 'jm' ? 'Licença da faixa' : t.src === 'au' ? 'Abrir no Audius' : 'Abrir no Spotify'; }
+  if (t && (t.src === 'yt' || t.src === 'sp' || (t.src === 'jm' && (t.lic || t.page)) || ((t.src === 'au' || t.src === 'rd') && t.page) || t.src === 'sc' || t.src === 'mx')) { ext.hidden = false; ext.href = t.src === 'yt' ? `https://www.youtube.com/watch?v=${t.vid}` : (t.src === 'jm' || t.src === 'au' || t.src === 'rd') ? (t.lic || t.page) : t.url; ext.querySelector('span').textContent = t.src === 'yt' ? 'Abrir no YouTube' : t.src === 'jm' ? 'Licença da faixa' : t.src === 'au' ? 'Abrir no Audius' : t.src === 'rd' ? 'Site da rádio' : t.src === 'sc' ? 'Abrir no SoundCloud' : t.src === 'mx' ? 'Abrir no Mixcloud' : 'Abrir no Spotify'; }
   else ext.hidden = true;
-  $('vol').disabled = S.engine === 'sp';
+  $('vol').disabled = S.engine === 'sp' || S.engine === 'mx';
   const note = $('npNote');
-  note.hidden = S.engine !== 'sp';
+  note.hidden = !(S.engine === 'sp' || S.engine === 'sc' || S.engine === 'mx');
   if (S.engine === 'sp') note.textContent = 'Entre na sua conta do Spotify neste navegador para ouvir as músicas inteiras. Sem login, o Spotify toca prévias de 30 segundos.';
+  else if (S.engine === 'sc' || S.engine === 'mx') note.textContent = 'Se não começar sozinho, toque no play do player acima. Em alguns navegadores o primeiro play precisa ser manual.';
   updateTime();
 }
 function renderAll(){ renderView(); renderPlayer(); }
@@ -1171,6 +1247,17 @@ function ensureGraph(){
 });
 
 // 2) YouTube (IFrame API)
+/* Vídeo bloqueado pelo dono: procura outra versão que toque aqui (a busca já só traz vídeos liberados) */
+async function tryAlt(t){
+  const id = t.id, art = (t.artist && t.artist !== 'YouTube') ? t.artist : '';
+  let m = null;
+  try { const r = await searchYt(((art && !t.title.toLowerCase().includes(art.toLowerCase())) ? art + ' ' : '') + t.title); m = r.find(x => x.vid !== t.vid && x.dur >= 60 && x.dur <= 900); } catch(e){}
+  if (S.current !== id) return;
+  if (m) { Object.assign(t, {vid:m.vid, cover:m.cover || t.cover, dur:m.dur || t.dur}); saveLinks(); try { yt.loadVideoById(t.vid); } catch(e){} renderAll(); return; }
+  t.bad = true; S.loading = false; S.playing = false; renderAll();
+  toast('Não achei outra versão que toque aqui. Pulando…');
+  setTimeout(() => { if (S.engine === 'yt' && S.current === id) next(true); }, 900);
+}
 let yt = null, ytReady = false, ytApiResolve, ytReadyResolve;
 const ytApiP = new Promise(r => ytApiResolve = r);
 const ytReadyP = new Promise(r => ytReadyResolve = r);
@@ -1193,6 +1280,7 @@ window.onYouTubeIframeAPIReady = () => {
       onError: e => {
         if (S.engine !== 'yt') return;
         const c = e.data, bt = byId(S.current);
+        if (bt && !bt.alt && !bt.pending && bt.vid && (c === 100 || c === 101 || c === 150)) { bt.alt = true; S.loading = true; S.playing = false; renderAll(); toast('Esse vídeo não deixa tocar aqui. Procurando outra versão…'); tryAlt(bt); return; }
         if (bt) bt.bad = true;
         S.loading = false; S.playing = false; renderAll();
         if (c === 153) { toast('O YouTube só toca quando o app é aberto por um endereço https, como o seu GitHub Pages. Abra por lá.'); return; }
@@ -1206,6 +1294,70 @@ setInterval(() => {
   if (S.engine !== 'yt' || !ytReady) return;
   try { S.pos = yt.getCurrentTime() || 0; const d = yt.getDuration() || 0; if (d) { S.dur = d; const t = byId(S.current); if (t && !t.dur) { t.dur = d; saveLinks(); } } updateTime(); } catch(e){}
 }, 400);
+
+// 2b) SoundCloud (Widget API) e Mixcloud (Widget API)
+let scW = null, scMine = 0, mxW = null, mxMine = 0;
+const loadScript = (url, g) => new Promise((res, rej) => {
+  if (window[g]) return res(window[g]);
+  const s = document.createElement('script'); s.src = url; s.async = true;
+  s.onload = () => window[g] ? res(window[g]) : rej(new Error('sem ' + g)); s.onerror = () => rej(new Error('falhou'));
+  document.body.appendChild(s);
+});
+function pularErro(msg, eng){
+  S.loading = false; S.playing = false; renderAll();
+  if (++S.errs >= Math.max(1, S.queue.length)) { toast(msg); return; }
+  toast('Esse link não toca aqui. Pulando…'); setTimeout(() => { if (S.engine === eng) next(true); }, 900);
+}
+async function scLoad(t){
+  const SC = await withTimeout(loadScript('https://w.soundcloud.com/player/api.js', 'SC'), 15000).catch(() => null);
+  if (S.current !== t.id) return;
+  if (!SC) { S.loading = false; renderAll(); toast('O SoundCloud não carregou. Confira a internet e se o app está num site (https).'); return; }
+  const my = ++scMine, host = $('scHost'); host.innerHTML = '';
+  const f = document.createElement('iframe'); f.allow = 'autoplay';
+  f.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(t.url) + '&auto_play=true&hide_related=true&show_comments=false&show_reposts=false&visual=false';
+  host.appendChild(f);
+  const w = scW = SC.Widget(f), E = SC.Widget.Events, live = () => S.engine === 'sc' && scW === w && my === scMine;
+  const fill = () => w.getCurrentSound(s => {
+    const tr = byId(S.current); if (!live() || !s || !tr) return;
+    S.dur = (s.duration || 0) / 1000;
+    if (tr.kind !== 'set') { tr.dur = S.dur; if (tr.placeholder) { tr.title = s.title || tr.title; tr.artist = (s.user && s.user.username) || tr.artist; tr.cover = (s.artwork_url || '').replace('-large', '-t500x500') || tr.cover; tr.placeholder = false; saveLinks(); } }
+    renderAll();
+  });
+  w.bind(E.READY, () => { if (!live()) return; try { w.setVolume(S.vol); } catch(e){} S.loading = false; fill(); renderAll(); });
+  w.bind(E.PLAY, () => { if (!live()) return; S.playing = true; S.loading = false; S.errs = 0; fill(); renderAll(); });
+  w.bind(E.PAUSE, () => { if (!live()) return; S.playing = false; renderAll(); });
+  w.bind(E.PLAY_PROGRESS, d => { if (!live()) return; S.pos = (d.currentPosition || 0) / 1000; updateTime(); });
+  w.bind(E.FINISH, () => {
+    if (!live()) return;
+    if (t.kind === 'set') w.getSounds(ss => w.getCurrentSoundIndex(i => { if (live() && (!ss || i >= ss.length - 1)) { S.playing = false; next(true); } }));
+    else { S.playing = false; next(true); }
+  });
+  w.bind(E.ERROR, () => { if (live()) pularErro('Nenhuma faixa dessa lista pôde tocar aqui.', 'sc'); });
+}
+async function mxLoad(t){
+  const MX = await withTimeout(loadScript('https://widget.mixcloud.com/media/js/widgetApi.js', 'Mixcloud'), 15000).catch(() => null);
+  if (S.current !== t.id) return;
+  if (!MX) { S.loading = false; renderAll(); toast('O Mixcloud não carregou. Confira a internet e se o app está num site (https).'); return; }
+  const my = ++mxMine, host = $('mxHost'); host.innerHTML = '';
+  const f = document.createElement('iframe'); f.allow = 'autoplay';
+  f.src = 'https://www.mixcloud.com/widget/iframe/?hide_cover=1&autoplay=1&feed=' + encodeURIComponent(t.key);
+  host.appendChild(f);
+  const w = mxW = MX.PlayerWidget(f), live = () => S.engine === 'mx' && mxW === w && my === mxMine;
+  w.ready.then(() => {
+    if (!live()) return;
+    S.loading = false; renderAll();
+    w.events.play.on(() => { if (!live()) return; S.playing = true; S.loading = false; S.errs = 0; renderAll(); });
+    w.events.pause.on(() => { if (!live()) return; S.playing = false; renderAll(); });
+    w.events.buffering.on(() => { if (!live() || S.loading) return; S.loading = true; renderAll(); });
+    w.events.ended.on(() => { if (!live()) return; S.playing = false; next(true); });
+    w.events.error.on(() => { if (live()) pularErro('Nenhum set dessa lista pôde tocar aqui.', 'mx'); });
+    w.events.progress.on((pos, dur) => {
+      if (!live()) return;
+      if (S.loading) { S.loading = false; S.playing = true; renderAll(); }
+      S.pos = pos || 0; if (dur) { S.dur = dur; if (!t.dur) { t.dur = dur; saveLinks(); } } updateTime();
+    });
+  }).catch(() => {});
+}
 
 // 3) Spotify (Embed iFrame API)
 let spCtrl = null, spApiResolve, spEndedFlag = false;
@@ -1240,12 +1392,14 @@ function stopOthers(engine){
   if (engine !== 'audio') { audio.pause(); audioR.pause(); }
   if (engine !== 'yt' && ytReady) { try { yt.pauseVideo(); } catch(e){} }
   if (engine !== 'sp' && spCtrl) { try { spCtrl.pause(); } catch(e){} }
+  if (engine !== 'sc' && scW) { try { scW.pause(); } catch(e){} }
+  if (engine !== 'mx' && mxW) { try { mxW.pause(); } catch(e){} }
 }
 
 /* ===================== Controle ===================== */
 async function load(id){
   const t = byId(id); if (!t) return;
-  S.current = id; S.engine = t.src === 'yt' ? 'yt' : t.src === 'sp' ? 'sp' : 'audio';
+  S.current = id; S.engine = t.src === 'yt' ? 'yt' : t.src === 'sp' ? 'sp' : t.src === 'sc' ? 'sc' : t.src === 'mx' ? 'mx' : 'audio';
   S.pos = 0; S.dur = t.dur || 0; S.playing = false; S.loading = true;
   stopOthers(S.engine); renderAll();
   if (S.engine === 'audio') {
@@ -1267,6 +1421,12 @@ async function load(id){
     if (S.current !== id) return;
     if (!ok) { S.loading = false; renderAll(); toast('O YouTube não carregou. Confira a internet e se o app está num site (https).'); return; }
     try { yt.setVolume(S.vol); yt.loadVideoById(t.vid); } catch(e){}
+  } else if (S.engine === 'sc') {
+    if (isMobile()) openNP();
+    await scLoad(t);
+  } else if (S.engine === 'mx') {
+    if (isMobile()) openNP();
+    await mxLoad(t);
   } else {
     if (isMobile()) openNP();
     spEndedFlag = false; await spLoad(t);
@@ -1283,16 +1443,20 @@ function toggle(){
   if (S.engine === 'audio') { if (A.paused) A.play().catch(() => {}); else A.pause(); }
   else if (S.engine === 'yt' && ytReady) { try { S.playing ? yt.pauseVideo() : yt.playVideo(); } catch(e){} }
   else if (S.engine === 'sp' && spCtrl) { try { spCtrl.togglePlay(); } catch(e){} }
+  else if (S.engine === 'sc' && scW) { try { scW.toggle(); } catch(e){} }
+  else if (S.engine === 'mx' && mxW) { try { S.playing ? mxW.pause() : mxW.play(); } catch(e){} }
 }
 function seekTo(sec){
   if (S.engine === 'audio') A.currentTime = sec;
   else if (S.engine === 'yt' && ytReady) yt.seekTo(sec, true);
   else if (S.engine === 'sp' && spCtrl) spCtrl.seek(sec);
+  else if (S.engine === 'sc' && scW) { try { scW.seekTo(sec * 1000); } catch(e){} }
+  else if (S.engine === 'mx' && mxW) { try { mxW.seek(sec); } catch(e){} }
   S.pos = sec; updateTime();
 }
 function next(auto){
   if (!S.queue.length) return;
-  if (auto && S.repeat === 2) { seekTo(0); if (S.engine === 'audio') A.play().catch(() => {}); else if (S.engine === 'yt') yt.playVideo(); else if (spCtrl) spCtrl.play(); return; }
+  if (auto && S.repeat === 2) { seekTo(0); if (S.engine === 'audio') A.play().catch(() => {}); else if (S.engine === 'yt') yt.playVideo(); else if (S.engine === 'sc') { try { scW.play(); } catch(e){} } else if (S.engine === 'mx') { try { mxW.play(); } catch(e){} } else if (spCtrl) spCtrl.play(); return; }
   if (S.shuffle && S.queue.length > 1) { let n; do { n = Math.floor(Math.random() * S.queue.length); } while (n === S.qi); S.qi = n; }
   else if (S.qi + 1 < S.queue.length) S.qi++;
   else if (S.repeat === 1 || !auto) S.qi = 0;
@@ -1457,14 +1621,8 @@ $('impForm').addEventListener('submit', e => {
   go('coll', cid);
 });
 $('sForm').addEventListener('submit', e => { e.preventDefault(); S.sq = $('sq').value.trim(); $('sq').blur(); doSearch(); });
-document.querySelectorAll('#seg button').forEach(b => b.onclick = () => { S.ssrc = b.dataset.s; store.set('ssrc', S.ssrc); S.sres = []; S.serr = null; S.sseq++; S.sbusy = false; if (S.sq || (S.ssrc === 'jm' && cfg.jm) || S.ssrc === 'au') doSearch(); else renderSearch(); });
-$('cfgForm').addEventListener('submit', e => {
-  e.preventDefault();
-  cfg.yt = YT_KEY; cfg.jm = JM_ID || $('kJm').value.trim(); store.set('cfg', cfg);
-  scache.clear(); S.sres = []; S.serr = null; toast('Ajustes salvos');
-  store.set('ssrc', S.ssrc); go('search');
-});
-$('link').addEventListener('input', e => { const v = e.target.value.trim(); if (!v) { setHint(); return; } const d = describe(parseLink(v)); if (!d) setHint('Ainda não reconheci esse link.', 'err'); else setHint(d.ok || d.err, d.ok ? 'ok' : 'err'); });
+document.querySelectorAll('#seg button').forEach(b => b.onclick = () => { S.ssrc = b.dataset.s; store.set('ssrc', S.ssrc); S.sres = []; S.serr = null; S.sseq++; S.sbusy = false; doSearch(); });
+$('link').addEventListener('input', e => { const v = e.target.value.trim(); if (!v) { setHint(); return; } const d = describe(parseLink(v)); if (!d) setHint('Ainda não reconheci esse link. Use YouTube, Spotify, SoundCloud ou Mixcloud.', 'err'); else setHint(d.ok || d.err, d.ok ? 'ok' : 'err'); });
 $('link').addEventListener('paste', () => setTimeout(() => { const d = describe(parseLink($('link').value)); if (d && d.ok) submitLink(); }, 30));
 $('fileLabel').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
 $('file').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
@@ -1485,7 +1643,7 @@ let seeking = false;
 $('seek').addEventListener('input', e => { seeking = true; const p = e.target.value / 1000; e.target.style.setProperty('--p', p * 100 + '%'); $('tCur').textContent = fmt(p * (S.dur || 0)); });
 $('seek').addEventListener('change', e => { seeking = false; if (S.dur) seekTo(e.target.value / 1000 * S.dur); });
 const vol = $('vol'); vol.value = S.vol;
-const applyVol = () => { S.vol = +vol.value; audio.volume = audioR.volume = S.vol / 100; if (ytReady) { try { yt.setVolume(S.vol); } catch(e){} } vol.style.setProperty('--p', S.vol + '%'); store.set('vol', S.vol); };
+const applyVol = () => { S.vol = +vol.value; audio.volume = audioR.volume = S.vol / 100; if (ytReady) { try { yt.setVolume(S.vol); } catch(e){} } if (scW) { try { scW.setVolume(S.vol); } catch(e){} } vol.style.setProperty('--p', S.vol + '%'); store.set('vol', S.vol); };
 vol.addEventListener('input', applyVol); applyVol();
 document.addEventListener('keydown', e => {
   if (e.target.matches('input, textarea')) return;
